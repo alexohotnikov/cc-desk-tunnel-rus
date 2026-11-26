@@ -24,9 +24,9 @@ export function isNewer(candidate: string, current: string) {
 // How long ago, in the fewest words that still tell recent from old.
 export function ago(time: number) {
   const minutes = Math.floor((Date.now() - time) / 60_000);
-  if (minutes < 1) return '刚刚';
-  if (minutes < 60) return `${minutes} 分钟`;
-  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} 小时`;
-  if (minutes < 60 * 24 * 30) return `${Math.floor(minutes / 60 / 24)} 天`;
-  return new Date(time).toLocaleDateString('zh-CN');
+  if (minutes < 1) return 'только что';
+  if (minutes < 60) return `${minutes} минут`;
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} часов`;
+  if (minutes < 60 * 24 * 30) return `${Math.floor(minutes / 60 / 24)} дней`;
+  return new Date(time).toLocaleDateString('ru-RU');
 }

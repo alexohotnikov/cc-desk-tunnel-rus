@@ -94,7 +94,7 @@ test(
       (await f.files.list('server', f.at(f.remote))).map((entry) => entry.name),
       ['notes.md'],
     );
-    await assert.rejects(f.files.read('server', f.at(join(f.remote, 'gone.txt'))), /不存在/);
+    await assert.rejects(f.files.read('server', f.at(join(f.remote, 'gone.txt'))), /не существует/);
     // The panel's sessions share one connection.
     assert.equal(f.opened(), 1);
   },
@@ -164,7 +164,7 @@ test(
       progress: ({ done }) => done > 1024 * 1024 && controller.abort(),
       signal: controller.signal,
     });
-    await assert.rejects(copy, /已取消/);
+    await assert.rejects(copy, /Отменено/);
     const kept = statSync(join(f.remote, 'huge.bin')).size;
     assert.ok(kept > 0 && kept < 40 * 1024 * 1024, `kept ${kept}`);
     // The panel's own session is still there.

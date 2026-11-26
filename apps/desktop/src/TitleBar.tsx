@@ -35,20 +35,20 @@ export default function TitleBar({
   const connectionName = useConnectionName();
   return (
     <header className="titlebar">
-      <IconButton className="history-back" title="后退" disabled={!back} onClick={back}>
+      <IconButton className="history-back" title={'Назад'} disabled={!back} onClick={back}>
         <ArrowLeft />
       </IconButton>
-      <IconButton className="history-button" title="前进" disabled={!forward} onClick={forward}>
+      <IconButton className="history-button" title={'Вперёд'} disabled={!forward} onClick={forward}>
         <ArrowRight />
       </IconButton>
       <IconButton
         className="sidebar-toggle"
-        title={sideOpen ? '收起侧栏' : '展开会话列表'}
+        title={sideOpen ? 'Свернуть боковую панель' : 'Развернуть список разговоров'}
         onClick={toggleSide}
       >
         <PanelLeft />
       </IconButton>
-      <nav className="titlebar-menus" aria-label="菜单">
+      <nav className="titlebar-menus" aria-label={'меню'}>
         {menus.map((menu) => (
           <button
             type="button"
@@ -67,7 +67,7 @@ export default function TitleBar({
       {files && (
         <IconButton
           className={`files-toggle ${files.open ? 'active' : ''}`}
-          title={`${files.open ? '关闭' : '打开'}文件面板${files.hint ? `（${files.hint}）` : ''}`}
+          title={`${files.open ? 'Закрыть' : 'Открыть'} Файловая панель ${files.hint ? `（${files.hint}）` : ''}`}
           aria-pressed={files.open}
           onClick={files.toggle}
         >
@@ -80,7 +80,7 @@ export default function TitleBar({
       >
         <span className={`connection-dot ${connected ? 'online' : ''}`} />
         {connectionName && <span className="connection-name">{connectionName}</span>}
-        <span>{connected ? '已连接' : '重连中'}</span>
+        <span>{connected ? 'Подключено' : 'Повторное подключение'}</span>
         {!connectionName && <small>{adapterName}</small>}
       </span>
     </header>

@@ -36,4 +36,4 @@ export function toolPictures(output: string) {
 export const pictureUrl = (picture: ToolPicture) => `data:${picture.type};base64,${picture.data}`;
 // What stands for a picture in text: its type and about how large it is.
 export const pictureNote = (picture: ToolPicture) =>
-  `[图片 ${picture.type} · ${Math.max(1, Math.round((picture.data.length * 3) / 4 / 1024))} KB]`;
+  `[Изображение ${picture.type}· ${Math.max(1, Math.round((picture.data.length * 3) / 4 / 1024))} КБ]`;

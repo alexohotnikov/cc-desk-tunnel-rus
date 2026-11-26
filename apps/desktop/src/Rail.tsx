@@ -25,11 +25,11 @@ export default function Rail({
     return { x: box.right + 6, y: box.bottom, above: true };
   };
   return (
-    <nav className="rail" aria-label="页面">
+    <nav className="rail" aria-label={'Страница'}>
       <button
         type="button"
-        title="会话"
-        aria-label="会话"
+        title={'Сессия'}
+        aria-label={'Сессия'}
         aria-current={page === 'chat' ? 'page' : undefined}
         onClick={() => go('chat')}
       >
@@ -38,8 +38,8 @@ export default function Rail({
       {schedules && (
         <button
           type="button"
-          title="定时任务"
-          aria-label="定时任务"
+          title={'Задачи по расписанию'}
+          aria-label={'Задачи по расписанию'}
           aria-current={page === 'schedules' ? 'page' : undefined}
           onClick={() => go('schedules')}
         >
@@ -52,7 +52,7 @@ export default function Rail({
           type="button"
           className="rail-update"
           title={update}
-          aria-label="更新"
+          aria-label={'Обновить'}
           aria-haspopup="menu"
           onClick={(event) => openUpdate(beside(event.currentTarget))}
         >
@@ -61,8 +61,8 @@ export default function Rail({
       )}
       <button
         type="button"
-        title="帮助"
-        aria-label="帮助"
+        title={'Справка'}
+        aria-label={'Справка'}
         aria-current={page === 'help' ? 'page' : undefined}
         onClick={() => go('help')}
       >
@@ -70,8 +70,8 @@ export default function Rail({
       </button>
       <button
         type="button"
-        title="设置与账号"
-        aria-label="设置与账号"
+        title={'Настройки и аккаунт'}
+        aria-label={'Настройки и аккаунт'}
         aria-haspopup="menu"
         aria-current={page === 'settings' ? 'page' : undefined}
         onClick={(event) => openSettings(beside(event.currentTarget))}

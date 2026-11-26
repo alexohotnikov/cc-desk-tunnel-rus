@@ -20,7 +20,7 @@ export default function GlobalInstructions({ client }: { client: ProxyClient }) 
       setSaved({ text, version });
       setText(text);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : '读取失败。');
+      setFailure(error instanceof Error ? error.message : 'Прочитать не удалось.');
     }
   }
   useEffect(() => {
@@ -39,28 +39,32 @@ export default function GlobalInstructions({ client }: { client: ProxyClient }) 
       });
       setSaved({ text: reply.text, version: reply.version });
       setText(reply.text);
-      setStatus('已保存，从下一次运行起生效');
+      setStatus('Сохранено, действует со следующего запуска.');
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : '保存失败。');
+      setFailure(error instanceof Error ? error.message : 'Сохранить не удалось.');
     } finally {
       setSaving(false);
     }
   }
   return (
     <Page
-      title="全局说明"
-      intro="云端 Claude Code 的用户级 CLAUDE.md，这个服务上的每个会话都会读取，下一次运行起生效。用户级不读 AGENTS.md；你电脑上项目里的 CLAUDE.md、AGENTS.md 也不会自动读取，需要时让 Claude 去读。"
+      title={'Глобальные инструкции'}
+      intro={
+        'CLAUDE.md пользовательского уровня Claude Code в облаке будет считываться каждым сеансом этой службы и вступит в силу при следующем запуске. AGENTS.md не читается на уровне пользователя; CLAUDE.md и AGENTS.md в проекте на вашем компьютере не будут читаться автоматически. Позвольте Claude прочитать их, когда это необходимо.'
+      }
     >
       <div className="card instructions-card">
         <textarea
-          aria-label="全局说明"
+          aria-label={'Глобальные инструкции'}
           className="instructions-editor"
           value={text}
           disabled={!saved || saving}
           maxLength={INSTRUCTIONS_LIMIT}
           spellCheck={false}
           rows={12}
-          placeholder="例如：回复用中文；提交信息用中文。"
+          placeholder={
+            'Например: ответить на китайском языке; предоставлять информацию на китайском языке.'
+          }
           onChange={(event) => {
             setText(event.target.value);
             setStatus('');
@@ -76,7 +80,7 @@ export default function GlobalInstructions({ client }: { client: ProxyClient }) 
             {status}
           </span>
           <button type="button" className="button" disabled={saving} onClick={() => void load()}>
-            重新载入
+            {'Перезагрузить'}
           </button>
           <button
             type="button"
@@ -84,7 +88,7 @@ export default function GlobalInstructions({ client }: { client: ProxyClient }) 
             disabled={!saved || saving || text === saved.text}
             onClick={() => void save()}
           >
-            保存
+            {'Сохранить'}
           </button>
         </div>
       </div>

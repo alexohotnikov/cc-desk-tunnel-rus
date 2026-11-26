@@ -93,13 +93,13 @@ export default function SessionBar({
   if (!shown && !native) return null;
   // The call log is pruned, so a session older than its oldest record is counted from there.
   const since = stats?.firstRecordAt
-    ? `调用记录最早从 ${new Date(stats.firstRecordAt).toLocaleDateString('zh-CN')} 起，更早的请求不在统计内。`
+    ? `Самые ранние записи вызовов начинаются с ${new Date(stats.firstRecordAt).toLocaleDateString('ru-RU')}, а более ранние запросы не включаются в статистику.`
     : undefined;
   // How the cache writes split by lifetime, which only the CLI's own totals say (CLI 2.1.311 and later).
   const usage = metrics?.usage;
   const lifetimes =
     usage?.cacheWrite1hTokens !== undefined
-      ? `CLI 报告的缓存写入中，1 小时缓存 ${usage.cacheWrite1hTokens.toLocaleString('zh-CN')}、5 分钟缓存 ${(usage.cacheWrite5mTokens ?? 0).toLocaleString('zh-CN')} tokens；1 小时缓存的写入单价是 5 分钟的 1.6 倍。`
+      ? `Среди операций записи в кэш, о которых сообщает CLI, токены ${usage.cacheWrite1hTokens.toLocaleString('ru-RU')} в кэше на 1 час и токены ${(usage.cacheWrite5mTokens ?? 0).toLocaleString('ru-RU')} на 5 минут; стоимость единицы записи 1-часового кэша в 1,6 раза превышает стоимость 5-минутного кэша.`
       : undefined;
   return (
     <div className="session-bar">
@@ -109,7 +109,7 @@ export default function SessionBar({
             group="session"
             stats={stats}
             chosen={sessionBar.summary}
-            title="会话统计"
+            title={'Статистика сессии'}
             icon={<Activity />}
             note={since}
           />
@@ -117,7 +117,7 @@ export default function SessionBar({
             group="tokens"
             stats={stats}
             chosen={sessionBar.summary}
-            title="Token 用量"
+            title={'Расход токенов'}
             icon={<Database />}
             note={[lifetimes, since].filter(Boolean).join('') || undefined}
           />

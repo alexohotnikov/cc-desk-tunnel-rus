@@ -7,7 +7,7 @@ const tone = (used: number) => (used >= 90 ? 'danger' : used >= 70 ? 'warn' : ''
 export function QuotaSummary({
   quota,
   connected,
-  emptyMessage = '暂未获取额度',
+  emptyMessage = 'Квота еще не получена',
   onOpen,
 }: {
   quota: AccountQuota | null;
@@ -19,9 +19,14 @@ export function QuotaSummary({
   const unavailable = quota?.rateLimits?.available === false;
   return (
     <div className="sidebar-quota">
-      <button type="button" className="quota-summary" aria-label="查看订阅用量" onClick={onOpen}>
+      <button
+        type="button"
+        className="quota-summary"
+        aria-label={'Просмотр использования подписки'}
+        onClick={onOpen}
+      >
         <span className="quota-summary-heading">
-          额度已用
+          {'Лимит использован'}
           <ChevronRight aria-hidden="true" />
         </span>
         <span className="quota-summary-values">
@@ -33,11 +38,11 @@ export function QuotaSummary({
                 </span>
               ))
             : unavailable
-              ? '未提供订阅额度'
+              ? 'Кредит на подписку не предоставлен'
               : emptyMessage}
         </span>
         {!connected && figures.length > 0 && (
-          <span className="quota-summary-offline">已断线 · 最近读数</span>
+          <span className="quota-summary-offline">{'Отключено · Последние чтения'}</span>
         )}
       </button>
     </div>

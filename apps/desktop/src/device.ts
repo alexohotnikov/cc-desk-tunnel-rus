@@ -11,7 +11,7 @@ export async function thisDevice(): Promise<Device> {
   }
   const id = localStorage.getItem('proxy-device') ?? crypto.randomUUID();
   localStorage.setItem('proxy-device', id);
-  return { id, name: '浏览器' };
+  return { id, name: 'Браузер' };
 }
 // A session is on this computer when its project directory is; one from before computers were told apart
 // is on whichever uses it first. Until then it is taken to be here, unless its folder was looked for on this

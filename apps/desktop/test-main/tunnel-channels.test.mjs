@@ -152,7 +152,7 @@ test('a refused secret ends the connection; a channel nobody waits for any more 
   await f.until(() => f.arrivals.length === 2);
   f.arrivals[1].socket.close(TUNNEL_CLOSE.refused, 'Unauthorized');
   await f.until(() => failures.length, 'the failure');
-  assert.match(failures[0], /认证没有通过/);
+  assert.match(failures[0], /Аутентификация.*не удалась/);
   assert.equal(failures.length, 1);
 });
 test('a channel that stops answering is given up with its local connection; one that answers is kept', async (t) => {

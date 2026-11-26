@@ -77,7 +77,9 @@ export function openChannels(
       clearInterval(heartbeat);
       open.delete(entry);
       if (code === TUNNEL_CLOSE.refused)
-        fail('执行通道的认证没有通过。\n请重新连接；反复出现时确认服务地址没有指向另一套部署。');
+        fail(
+          'Аутентификация канала выполнения не удалась.\nПожалуйста, переподключитесь; Если это происходит неоднократно, убедитесь, что адрес службы не указывает на другое развертывание.',
+        );
     });
     stream.on('error', () => local.destroy());
     local.on('error', () => stream.destroy());

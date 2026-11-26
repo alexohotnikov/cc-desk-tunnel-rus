@@ -20,20 +20,40 @@ const categories: Record<string, Category> = {
 };
 // [while running, once done, group phrase while running, group phrase once done]
 const words: Record<Category, [string, string, string, (count: number) => string]> = {
-  command: ['运行', '已运行', '运行命令', (count) => `运行了 ${count} 条命令`],
-  edit: ['编辑', '已编辑', '编辑文件', (count) => `编辑了 ${count} 个文件`],
-  read: ['读取', '已读取', '读取文件', (count) => `读取了 ${count} 个文件`],
-  search: ['搜索', '已搜索', '搜索', (count) => `搜索了 ${count} 次`],
-  web: ['检索', '已检索', '检索网页', (count) => `检索了 ${count} 个网页`],
-  agent: ['子任务', '子任务完成', '执行子任务', (count) => `执行了 ${count} 个子任务`],
-  other: ['调用', '已调用', '调用工具', (count) => `调用了 ${count} 个工具`],
+  command: [
+    'Выполнение',
+    'Выполнено',
+    'Выполнение команды',
+    (count) => `Команд выполнено: ${count}`,
+  ],
+  edit: [
+    'Правка',
+    'Отредактировано',
+    'Редактирование файла',
+    (count) => `Файлов изменено: ${count}`,
+  ],
+  read: ['Чтение', 'Прочитано', 'Чтение файла', (count) => `Файлов прочитано: ${count}`],
+  search: ['Поиск', 'Поиск завершён', 'Поиск', (count) => `Поисковых запросов: ${count}`],
+  web: [
+    'Поиск в интернете',
+    'Поиск в интернете завершён',
+    'Поиск страниц',
+    (count) => `Страниц найдено: ${count}`,
+  ],
+  agent: [
+    'Подзадача',
+    'Подзадача завершена',
+    'Выполнение подзадачи',
+    (count) => `Подзадач выполнено: ${count}`,
+  ],
+  other: ['Вызов', 'Вызвано', 'Вызов инструмента', (count) => `Инструментов вызвано: ${count}`],
 };
 const outcomes: Partial<Record<Tool['state'], string>> = {
-  approval: '等待审批',
-  denied: '已拒绝',
-  cancelled: '已取消',
-  failed: '失败',
-  unknown: '结果未知',
+  approval: 'Ожидает подтверждения',
+  denied: 'Отклонено',
+  cancelled: 'Отменено',
+  failed: 'Ошибка',
+  unknown: 'Результат неизвестен',
 };
 
 function fields(input: string): Record<string, unknown> {
@@ -99,16 +119,17 @@ export function summarize(work: Work, active: boolean, latest: boolean) {
         last.at,
       );
   let label: string;
-  if (waiting) label = waiting.name === 'AskUserQuestion' ? '等待回答' : '等待审批';
+  if (waiting)
+    label = waiting.name === 'AskUserQuestion' ? 'Ожидает ответа' : 'Ожидает подтверждения';
   else if (running.length)
-    label = `正在${[...new Set(running.map((tool) => words[categoryOf(tool)][2]))].slice(0, 2).join('、')}`;
-  else if (!tools.length) label = active && latest ? '正在思考' : '思考';
+    label = `Сейчас: ${[...new Set(running.map((tool) => words[categoryOf(tool)][2]))].slice(0, 2).join(', ')}`;
+  else if (!tools.length) label = active && latest ? 'Рассуждение' : 'Рассуждение';
   else {
     const counts = new Map<Category, number>();
     for (const tool of tools) counts.set(categoryOf(tool), (counts.get(categoryOf(tool)) ?? 0) + 1);
-    label = [...counts].map(([category, count]) => words[category][3](count)).join('，');
+    label = [...counts].map(([category, count]) => words[category][3](count)).join(', ');
     const failed = tools.filter((tool) => ['failed', 'unknown'].includes(tool.state)).length;
-    if (failed) label += `，${failed} 项未成功`;
+    if (failed) label += `, не выполнено: ${failed}`;
   }
   return {
     label,
@@ -122,8 +143,8 @@ export function summarize(work: Work, active: boolean, latest: boolean) {
 export function duration(from: string, to: string | number) {
   const ms = Math.max(0, (typeof to === 'number' ? to : Date.parse(to)) - Date.parse(from));
   const seconds = Math.floor(ms / 1000);
-  if (seconds < 10) return `${(ms / 1000).toFixed(1)} 秒`;
-  if (seconds < 60) return `${seconds} 秒`;
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`;
-  return `${Math.floor(seconds / 3600)} 小时 ${Math.floor((seconds % 3600) / 60)} 分`;
+  if (seconds < 10) return `${(ms / 1000).toFixed(1)} сек.`;
+  if (seconds < 60) return `${seconds} сек.`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} мин. ${seconds % 60} сек.`;
+  return `${Math.floor(seconds / 3600)} ч ${Math.floor((seconds % 3600) / 60)} мин.`;
 }

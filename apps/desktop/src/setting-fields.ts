@@ -11,33 +11,41 @@ export type ConnectionWaits = { connect: number; ssh: number; ready: number };
 export const connectionWaits: ConnectionWaits = { connect: 15, ssh: 10, ready: 45 };
 export const waitRange = { min: 5, max: 600 };
 export const waitFields: { step: keyof ConnectionWaits; title: string; detail: string }[] = [
-  { step: 'connect', title: '连接服务器', detail: '与服务端建立网络连接' },
+  {
+    step: 'connect',
+    title: 'Подключение к серверу',
+    detail: 'Установить сетевое соединение с сервером',
+  },
   {
     step: 'ssh',
-    title: '本机 SSH 服务启动',
-    detail: '域账号连不上域控制器、或安全软件扫描较慢时，启动会久一些',
+    title: 'Запуск локальной службы SSH',
+    detail:
+      'Если учетная запись домена не может подключиться к контроллеру домена или сканирование программного обеспечения безопасности происходит медленно, запуск займет больше времени.',
   },
   {
     step: 'ready',
-    title: '执行通道就绪',
-    detail: '从连上服务端到隧道接通的总时间；至少比上一项多 35 秒',
+    title: 'Готовность канала выполнения',
+    detail:
+      'Общее время от подключения к серверу до подключения к туннелю; как минимум на 35 секунд длиннее предыдущего пункта',
   },
 ];
 
 // The service's idle compaction: what each value means and the choices offered for it.
 export const idleCompactionFields = {
   enabled: {
-    title: '自动压缩',
-    detail: '只对 1 小时缓存的会话生效，订阅账号默认如此',
+    title: 'Автоматическое сжатие',
+    detail:
+      'Вступает в силу только для 1-часовых кэшированных сессий. Это значение по умолчанию для учетных записей подписки.',
   },
   afterMinutes: {
-    title: '空闲多久后压缩',
-    detail: '从最后一轮结束算起；关闭自动压缩时，到点提醒',
+    title: 'Сколько времени нужно на холостом ходу перед сжатием?',
+    detail:
+      'Отсчет ведется с конца последнего раунда; когда автоматическое сжатие отключено, напоминание о конечной точке',
     options: [30, 40, 45, 50, 55],
   },
   minTokens: {
-    title: '上下文至少',
-    detail: '更小的会话不压缩，也不提醒',
+    title: 'контекст, по крайней мере',
+    detail: 'Меньшие сессии не сжимаются и не выдаются оповещения',
     options: [50_000, 100_000, 150_000, 200_000, 300_000],
   },
 };
@@ -45,12 +53,13 @@ export const idleCompactionFields = {
 // The shell Claude is told the user prefers for scripts on a Windows computer. The choice is kept by the service for
 // this computer alone; Git Bash is offered once the computer has it.
 export const shellField = {
-  title: '偏好的 Shell',
-  detail: '不指定时由 Claude 按任务选；选了也只是优先',
+  title: 'Предпочтительная оболочка',
+  detail:
+    'Если не указано, то он будет выбран Claude в соответствии с задачей; если выбрано, оно будет иметь только приоритет.',
   help: 'execution#shell',
-  unset: '不指定',
+  unset: 'Не указано',
   missing:
-    '没有检测到 Git Bash：安装 Git for Windows（https://git-scm.com/download/win）后重新连接，就可以选择它。',
+    'Git Bash не обнаружен: установите Git для Windows(https://git-scm.com/download/win) и повторно подключитесь, чтобы выбрать его.',
   options: [
     ['pwsh', 'PowerShell 7'],
     ['bash', 'Git Bash'],
@@ -78,8 +87,8 @@ const sizes = (values: number[], current: unknown, name: (value: number) => stri
 const tokens = (value: number) =>
   `${value >= 1_000_000 ? `${value / 1_000_000}M` : `${value / 1000}K`} tokens`;
 const ttl: [string, string][] = [
-  ['5m', '5 分钟'],
-  ['1h', '1 小时'],
+  ['5m', '5 минут'],
+  ['1h', '1 час'],
 ];
 
 // The official CLI's settings in the order they are shown, under the heading they belong to.
@@ -87,22 +96,23 @@ export const cliSettingGroups = (
   values: NativeSettings,
 ): { name: string; fields: CliField[] }[] => [
   {
-    name: '上下文与记忆',
+    name: 'Контекст и память',
     fields: [
       {
         key: 'autoCompactEnabled',
         kind: 'toggle',
-        title: '自动压缩上下文',
-        detail: '上下文快满时自动摘要并接着做',
-        unset: '默认（开启）',
+        title: 'Автоматически сжимать контекст',
+        detail: 'Автоматически подводить итоги и продолжать, когда контекст почти заполнен',
+        unset: 'По умолчанию (вкл.)',
       },
       {
         key: 'autoCompactWindow',
         kind: 'choice',
-        title: '自动压缩窗口',
-        detail: '上下文到这么大就压缩，不超过模型自身的窗口',
+        title: 'Окно автоматического сжатия',
+        detail:
+          'Когда контекст настолько велик, он будет сжат и не будет выходить за пределы окна самой модели.',
         help: 'context#window',
-        unset: '默认（自动）',
+        unset: 'По умолчанию (авто)',
         options: sizes(
           [100_000, 200_000, 300_000, 400_000, 500_000, 750_000, 1_000_000],
           values.autoCompactWindow,
@@ -113,69 +123,73 @@ export const cliSettingGroups = (
       {
         key: 'precomputeCompactionEnabled',
         kind: 'toggle',
-        title: '提前准备压缩摘要',
-        detail: '后台先算好摘要，压缩时少等；需开启自动压缩',
-        unset: '默认（自动）',
+        title: 'Заранее подготовьте сжатые резюме',
+        detail:
+          'Фон сначала вычисляет сводку, поэтому вам не придется ждать при сжатии; вам нужно включить автоматическое сжатие.',
+        unset: 'По умолчанию (авто)',
       },
       {
         key: 'autoMemoryEnabled',
         kind: 'toggle',
-        title: '自动记忆',
-        detail: 'Claude 自己记笔记，下次会话还记得',
+        title: 'автоматическая память',
+        detail: 'Claude Делайте заметки самостоятельно и запоминайте их для следующего занятия.',
         help: 'memory#auto',
-        unset: '默认（开启）',
+        unset: 'По умолчанию (вкл.)',
       },
       {
         key: 'autoDreamEnabled',
         kind: 'toggle',
-        title: '后台整理记忆',
-        detail: '空闲时归并、整理已有的记忆',
-        unset: '默认（自动）',
+        title: 'Организуйте память в фоновом режиме',
+        detail: 'Объединяйте и систематизируйте существующие воспоминания в свободное время',
+        unset: 'По умолчанию (авто)',
       },
       {
         key: 'fileCheckpointingEnabled',
         kind: 'toggle',
-        title: '文件检查点',
-        detail: '编辑前留快照，供 /rewind 撤回；只在 ccdt 里有用',
+        title: 'Контрольная точка файла',
+        detail:
+          'Сохраните снимок перед редактированием для /rewind для вызова; полезно только в ccdt',
         help: 'permissions#checkpoints',
-        unset: '默认（开启）',
+        unset: 'По умолчанию (вкл.)',
       },
     ],
   },
   {
-    name: '模型与额度',
+    name: 'Модель и квота',
     fields: [
       {
         key: 'alwaysThinkingEnabled',
         kind: 'toggle',
-        title: '思考',
-        detail: '只对老一些的模型有用，新模型总会思考',
+        title: 'Рассуждение',
+        detail: 'Полезно только для старых моделей, новые модели всегда будут думать',
         help: 'model-settings#thinking',
-        unset: '默认（开启）',
+        unset: 'По умолчанию (вкл.)',
       },
       {
         key: 'showThinkingSummaries',
         kind: 'toggle',
-        title: '显示思考过程',
-        detail: '对话里显示思考的摘要，不改变思考多少',
+        title: 'показать мыслительный процесс',
+        detail: 'Отображает сводку мыслей в разговоре без изменения их объема.',
         help: 'model-settings#thinking',
-        unset: '默认（关闭）',
+        unset: 'По умолчанию (выкл.)',
       },
       {
         key: 'fastMode',
         kind: 'toggle',
-        title: '快速模式',
-        detail: '输出更快、更贵；订阅账号从额外用量扣费',
+        title: 'Быстрый режим',
+        detail:
+          'Вывод происходит быстрее и дороже; с аккаунтов подписки взимается плата за дополнительное использование',
         help: 'model-settings#fast',
-        unset: '默认（关闭）',
+        unset: 'По умолчанию (выкл.)',
       },
       {
         key: 'fallbackModel',
         kind: 'text',
-        title: '备用模型',
-        detail: '主模型过载或不可用时依次换用；逗号分隔，最多 3 个',
+        title: 'Альтернативная модель',
+        detail:
+          'Используйте их по очереди, когда основная модель перегружена или недоступна; через запятую, до 3',
         help: 'model-settings#fallback',
-        placeholder: '例如 sonnet, haiku',
+        placeholder: 'Например сонет, хайку',
         write: (value) => (Array.isArray(value) ? value.join(', ') : ''),
         read: (text) => {
           const names = text.split(/[,，\s]+/).filter(Boolean);
@@ -185,48 +199,49 @@ export const cliSettingGroups = (
       {
         key: 'autoContinueAtUsageLimit',
         kind: 'toggle',
-        title: '额度用尽后自动继续',
-        detail: '等额度重置后接着做；只在 ccdt 里有用',
+        title: 'Автоматически продолжать после исчерпания квоты',
+        detail: 'Прежде чем продолжить, дождитесь сброса квоты; полезно только в ccdt',
         help: 'unattended#limit',
-        unset: '默认（开启）',
+        unset: 'По умолчанию (вкл.)',
       },
       {
         key: 'switchModelsOnFlag',
         kind: 'toggle',
-        title: '触发安全拦截时换模型',
-        detail: '请求被拦下时换模型继续；关闭则这一轮出错结束',
+        title: 'Изменить модель при срабатывании перехвата безопасности',
+        detail:
+          'Когда запрос заблокирован, измените модель и продолжайте; если он закрыт, этот раунд заканчивается с ошибкой.',
         help: 'model-settings#fallback',
-        unset: '默认（开启）',
+        unset: 'По умолчанию (вкл.)',
       },
       {
         key: 'promptCacheTtl',
         kind: 'choice',
-        title: '提示缓存时长',
-        detail: '主对话的缓存保留多久',
+        title: 'Подскажите продолжительность кэша',
+        detail: 'Как долго хранить основной разговор в кэше',
         help: 'context#ttl',
-        unset: '默认（自动）',
+        unset: 'По умолчанию (авто)',
         options: ttl,
         read: (text) => text as CliValue,
       },
       {
         key: 'subagentPromptCacheTtl',
         kind: 'choice',
-        title: '子任务的提示缓存时长',
-        detail: '子代理、压缩等主对话之外的请求',
-        unset: '默认（自动）',
+        title: 'Продолжительность кэша приглашения подзадачи',
+        detail: 'Запросы субагента, сжатия и т. д. вне основного диалога',
+        unset: 'По умолчанию (авто)',
         options: ttl,
         read: (text) => text as CliValue,
       },
     ],
   },
   {
-    name: '行为',
+    name: 'поведение',
     fields: [
       {
         key: 'language',
         kind: 'text',
-        title: '回复语言',
-        detail: '例如 chinese、japanese；留空由 CLI 决定',
+        title: 'Язык ответов',
+        detail: 'Например, китайский, японский; оставление пустым определяется CLI',
         placeholder: '',
         write: (value) => (typeof value === 'string' ? value : ''),
         read: (text) => text || null,
@@ -234,67 +249,70 @@ export const cliSettingGroups = (
       {
         key: 'askUserQuestionTimeout',
         kind: 'choice',
-        title: '提问无人回答时',
-        detail: '提问等多久后自己继续；只在 ccdt 里有用',
+        title: 'Когда никто не отвечает на вопрос',
+        detail: 'Спросите, как долго ждать, прежде чем продолжить; полезно только в ccdt',
         help: 'unattended#question',
-        unset: '默认（一直等）',
+        unset: 'По умолчанию (подождать вечно)',
         options: [
-          ['60s', '60 秒后继续'],
-          ['5m', '5 分钟后继续'],
-          ['10m', '10 分钟后继续'],
-          ['never', '一直等'],
+          ['60s', 'Продолжить через 60 секунд'],
+          ['5m', 'Продолжить через 5 минут'],
+          ['10m', 'Продолжить через 10 минут'],
+          ['never', 'продолжай ждать'],
         ],
         read: (text) => text as CliValue,
       },
       {
         key: 'bashOutputMaxChars',
         kind: 'choice',
-        title: '命令输出上限',
-        detail: '超出的部分存成文件，Claude 只看到开头',
+        title: 'Верхний предел вывода команды',
+        detail: 'Лишняя часть сохраняется в виде файла, Claude видит только начало',
         help: 'execution#output',
-        unset: '默认（30K）',
+        unset: 'По умолчанию (30 КБ)',
         options: sizes(
           [10_000, 30_000, 60_000, 100_000, 128_000],
           values.bashOutputMaxChars,
-          (value) => `${value / 1000}K 字符`,
+          (value) => `${value / 1000}K символов`,
         ),
         read: Number,
       },
       {
         key: 'toolSearch',
         kind: 'toggle',
-        title: '工具搜索',
-        detail: '工具说明用到时再查，接了 MCP 时省上下文',
+        title: 'Поиск инструмента',
+        detail:
+          'Пожалуйста, проверьте описание инструмента при его использовании и сохраните контекст при подключении к MCP.',
         help: 'execution#tools',
-        unset: '默认（自动）',
+        unset: 'По умолчанию (авто)',
       },
       {
         key: 'enableArtifact',
         kind: 'toggle',
-        title: 'Artifact 网页',
-        detail: 'Claude 可以把文档、图表发布成 claude.ai 上的网页',
-        unset: '默认（自动）',
+        title: 'Веб-страница артефакта',
+        detail: 'Claude может публиковать документы и диаграммы на веб-страницах claude.ai.',
+        unset: 'По умолчанию (авто)',
       },
     ],
   },
   {
-    name: '权限',
+    name: 'Разрешения',
     fields: [
       {
         key: 'denyInsteadOfPrompting',
         kind: 'toggle',
-        title: '不等审批，直接拒绝',
-        detail: '要你批准的调用直接拒绝，所有会话都不再弹审批',
+        title: 'Отказаться напрямую, не дожидаясь одобрения',
+        detail:
+          'Вызовы, требующие вашего одобрения, напрямую отклоняются, и все сессии больше не подлежат утверждению.',
         help: 'unattended#deny',
-        unset: '默认（关闭）',
+        unset: 'По умолчанию (выкл.)',
       },
       {
         key: 'blockWritesOutsideWorkingDirectories',
         kind: 'toggle',
-        title: '禁止在工作目录外写文件',
-        detail: '只管服务器上的写文件工具，挡不住对你电脑的修改',
+        title: 'Запретить запись файлов за пределами рабочего каталога',
+        detail:
+          'Хотя инструмент записи файлов на сервере не может предотвратить внесение изменений в ваш компьютер.',
         help: 'permissions#writes',
-        unset: '默认（关闭）',
+        unset: 'По умолчанию (выкл.)',
       },
     ],
   },
@@ -304,18 +322,19 @@ export const cliSettingGroups = (
       {
         key: 'attribution',
         kind: 'choice',
-        title: '提交与 PR 的署名',
-        detail: '默认在提交信息和 PR 描述里加上 Claude 的署名',
-        unset: '默认（加署名）',
-        options: [['false', '不加署名']],
+        title: 'Отправьте сообщение с PR',
+        detail: 'По умолчанию к информации об отправке и описанию PR добавляется подпись Claude.',
+        unset: 'По умолчанию (добавить подпись)',
+        options: [['false', 'без подписи']],
         read: () => false,
       },
       {
         key: 'includeGitInstructions',
         kind: 'toggle',
-        title: '内置的提交与 PR 流程说明',
-        detail: '官方的提交、开 PR 做法；按自己的流程时关掉',
-        unset: '默认（开启）',
+        title: 'Встроенные инструкции по процессу подачи заявок и PR',
+        detail:
+          'Официальная подача и практика открытия PR; отключите их, следуя своему собственному процессу',
+        unset: 'По умолчанию (вкл.)',
       },
     ],
   },

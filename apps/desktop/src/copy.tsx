@@ -8,7 +8,7 @@ export async function copyText(text: string) {
 
 export function CopyButton({
   text,
-  label = '复制消息',
+  label = 'Копировать сообщение',
 }: {
   text: string | (() => string);
   label?: string;
@@ -26,15 +26,15 @@ export function CopyButton({
       onClick={async () => {
         try {
           await copyText(typeof text === 'function' ? text() : text);
-          setStatus('已复制');
+          setStatus('Скопировано');
         } catch {
-          setStatus('复制失败，请重试');
+          setStatus('Не удалось скопировать. Попробуй ещё раз');
         }
         clearTimeout(timer.current);
         timer.current = setTimeout(() => setStatus(''), 2000);
       }}
     >
-      {status === '已复制' ? <Check /> : <Copy />}
+      {status === 'Скопировано' ? <Check /> : <Copy />}
       <span>{status || label}</span>
     </button>
   );

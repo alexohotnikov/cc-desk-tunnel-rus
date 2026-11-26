@@ -61,7 +61,11 @@ export const posixService = {
 // are packages a separately started process of the program loads, which no bundle holds. The SSH library is
 // always one of them: the file panel's SFTP uses it in the main process (files.mjs), and it is not bundled for
 // its optional native parts.
-export async function stageDesktop(root, app, { description, files = [], dependencies: own = [] }) {
+export async function stageDesktop(
+  root,
+  app,
+  { description, productName = 'CC Desk Tunnel', files = [], dependencies: own = [] },
+) {
   const dependencies = [...new Set(['ssh2', ...own])];
   mkdirSync(app, { recursive: true });
   rmSync(join(app, 'node_modules'), { recursive: true, force: true });
@@ -119,7 +123,7 @@ export async function stageDesktop(root, app, { description, files = [], depende
     JSON.stringify(
       {
         name: 'cc-desk-tunnel',
-        productName: 'CC Desk Tunnel',
+        productName,
         // The desktop workspace manifest is the single source of the client version.
         version: JSON.parse(readFileSync(join(root, 'apps/desktop/package.json'), 'utf8')).version,
         description,

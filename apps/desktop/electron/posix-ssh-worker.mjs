@@ -67,7 +67,7 @@ async function systemSftp(given) {
     )
       return path;
   throw new Error(
-    '找不到系统的 sftp-server。\nmacOS 自带它；Linux 上请安装 OpenSSH 的 SFTP 服务端（Debian / Ubuntu 的 openssh-sftp-server）。',
+    'Невозможно найти системный sftp-сервер.\nВ комплекте идет macOS; на Linux установите сервер SFTPOpenSSH(openssh-sftp-server для Debian/Ubuntu).',
   );
 }
 
@@ -225,7 +225,8 @@ async function start({
     listener.listen(0, '127.0.0.1', resolve);
   });
   listener.on('error', () => {
-    if (process.connected) process.send({ type: 'failed', message: '本机 SSH 执行服务已停止。' });
+    if (process.connected)
+      process.send({ type: 'failed', message: 'Локальная служба выполнения SSH остановлена.' });
     void shutdown();
   });
   if (controller.signal.aborted) throw new Error('Tunnel cancelled');

@@ -29,9 +29,22 @@ import HelpLink from './HelpLink.tsx';
 function loginExpiry(expiresAt: string, now = Date.now()) {
   const days = Math.ceil((Date.parse(expiresAt) - now) / 86_400_000);
   if (days <= 0)
-    return <span className="error-text">可能已经到期；请求开始失败时，退出登录后重新登录</span>;
-  if (days <= 10) return <span className="error-text">约 {days} 天后到期，到期后需要重新登录</span>;
-  return `约 ${days} 天后到期，实际可能早几天`;
+    return (
+      <span className="error-text">
+        {
+          'Возможно, срок действия истек; когда запросы начинают давать сбой, выйдите из системы и снова войдите в систему'
+        }
+      </span>
+    );
+  if (days <= 10)
+    return (
+      <span className="error-text">
+        {'Примерно '}
+        {days}
+        {' дн. до окончания авторизации. Затем потребуется войти заново'}
+      </span>
+    );
+  return `Срок его действия истекает примерно через ${days} дней, но на самом деле это может произойти на несколько дней раньше.`;
 }
 
 export default function AccountPanel({
@@ -94,7 +107,7 @@ export default function AccountPanel({
       await client.request(command);
       return true;
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : '操作失败。');
+      setFailure(error instanceof Error ? error.message : 'Не удалось выполнить действие.');
       return false;
     } finally {
       setWorking(false);
@@ -102,12 +115,15 @@ export default function AccountPanel({
   }
   return (
     <Page
-      title={usageOnly ? '订阅用量' : '账号与额度'}
-      label={usageOnly ? '订阅用量' : '账号信息'}
-      intro={!usageOnly && '云端 Claude Code 登录的账号，与官方读取的订阅额度。'}
+      title={usageOnly ? 'Расход лимитов подписки' : 'Аккаунт и лимиты'}
+      label={usageOnly ? 'Расход лимитов подписки' : 'Данные аккаунта'}
+      intro={
+        !usageOnly &&
+        'Учетная запись для входа в облако Claude Code и официальная квота подписки прочитаны.'
+      }
       actions={
         <IconButton
-          title={usageOnly ? '刷新订阅用量' : '刷新账号信息'}
+          title={usageOnly ? 'Обновить расход лимитов' : 'Обновить данные аккаунта'}
           className={usageOnly ? 'quota-page-refresh' : undefined}
           disabled={disabled}
           onClick={refresh}
@@ -130,17 +146,19 @@ export default function AccountPanel({
             <div>
               <h2>
                 {signedOut
-                  ? '尚未登录'
+                  ? 'Вход не выполнен'
                   : usesToken
-                    ? 'Setup token 已配置'
+                    ? 'Setup token настроен'
                     : (state?.email ?? account?.email ?? 'Claude Code')}
               </h2>
               <p>
                 {signedOut
-                  ? '云端 Claude Code 还没有登录账号'
+                  ? 'Cloud Claude Code еще не вошел в систему'
                   : usesToken
-                    ? '令牌是否有效，以实际请求结果为准'
-                    : (state?.subscriptionType ?? account?.subscriptionType ?? '账号信息尚未读取')}
+                    ? 'Действителен ли токен, зависит от фактического результата запроса.'
+                    : (state?.subscriptionType ??
+                      account?.subscriptionType ??
+                      'Информация об аккаунте еще не прочитана')}
               </p>
             </div>
             {signedOut && !state.login && !tokenOpen && (
@@ -154,7 +172,7 @@ export default function AccountPanel({
                   }}
                 >
                   <LogIn />
-                  {working ? '获取链接…' : '普通登录'}
+                  {working ? 'Получение ссылки…' : 'Войти через браузер'}
                 </button>
                 <button
                   type="button"
@@ -163,7 +181,7 @@ export default function AccountPanel({
                   onClick={() => setTokenOpen(true)}
                 >
                   <KeyRound />
-                  Setup token 登录
+                  {'Войти с setup token'}
                 </button>
               </div>
             )}
@@ -175,7 +193,7 @@ export default function AccountPanel({
                 onClick={() => setConfirmLogout(true)}
               >
                 <LogOut />
-                退出登录
+                {'Выйти из аккаунта'}
               </button>
             )}
           </div>
@@ -186,15 +204,17 @@ export default function AccountPanel({
           )}
           {signedOut && !state.login && !tokenOpen && (
             <p className="muted">
-              Setup token 可能不提供账号资料、完整订阅额度和到期信息；失效后需要重新生成或更换。
+              {
+                'Токен установки может не предоставлять информацию об учетной записи, полную квоту подписки и информацию об истечении срока действия; его необходимо регенерировать или заменить после истечения срока годности.'
+              }
             </p>
           )}
           {state?.loggedIn && confirmLogout && (
-            <div className="account-confirm" role="group" aria-label="确认退出登录">
+            <div className="account-confirm" role="group" aria-label={'Подтвердить выход'}>
               <p>
                 {usesToken
-                  ? '退出会移除服务端保存的 setup token，并清除原生登录凭据；会话记录保留。这不会撤销令牌在其他地方的使用。'
-                  : '退出后云端的登录凭据会被官方 CLI 清除，会话记录保留；再次使用需要重新登录。'}
+                  ? 'При выходе будет удален токен настройки, сохраненный на сервере, и очищены собственные учетные данные для входа; записи сессий сохраняются. Это не отменяет использование токена где-либо еще.'
+                  : 'После выхода из системы учетные данные для входа в облако будут удалены официальным CLI, а запись сессии сохранится; вам нужно снова войти в систему, чтобы использовать его снова.'}
               </p>
               <button
                 type="button"
@@ -202,7 +222,7 @@ export default function AccountPanel({
                 disabled={working}
                 onClick={() => setConfirmLogout(false)}
               >
-                取消
+                {'Отмена'}
               </button>
               <button
                 type="button"
@@ -213,14 +233,14 @@ export default function AccountPanel({
                 }}
               >
                 <LogOut />
-                退出登录
+                {'Выйти из аккаунта'}
               </button>
             </div>
           )}
           {signedOut && tokenOpen && !state.login && (
             <form
               className="account-login setup-token-login"
-              aria-label="使用 setup token"
+              aria-label={'Использовать setup token'}
               onSubmit={(event) => {
                 event.preventDefault();
                 void act({ type: 'account.token', token: token.trim() }).then((saved) => {
@@ -231,7 +251,11 @@ export default function AccountPanel({
                 });
               }}
             >
-              <p>还没有令牌？由服务端运行官方 setup-token，完成浏览器授权后自动保存并使用。</p>
+              <p>
+                {
+                  'У вас еще нет токена? На сервере запущен официальный установочный токен, который автоматически сохраняется и используется после завершения авторизации браузера.'
+                }
+              </p>
               <button
                 type="button"
                 className="button secondary"
@@ -246,9 +270,9 @@ export default function AccountPanel({
                 }}
               >
                 <ExternalLink />
-                {working ? '获取链接…' : '生成 setup token'}
+                {working ? 'Получение ссылки…' : 'Создать setup token'}
               </button>
-              <p>已有令牌？直接粘贴到下面保存。</p>
+              <p>{'Уже есть токен? Вставь его ниже и сохрани.'}</p>
               <input
                 type="password"
                 aria-label="Setup token"
@@ -260,7 +284,9 @@ export default function AccountPanel({
                 required
               />
               <p className="muted">
-                令牌只保存在服务端。账号资料和完整订阅额度可能无法读取；令牌到期或撤销后，需要退出并重新配置。
+                {
+                  'Токен сохраняется только на стороне сервера. Информация об учетной записи и полная квота подписки могут быть не считаны; после истечения срока действия токена или его отзыва необходимо выйти и перенастроить его.'
+                }
               </p>
               <div className="account-login-actions">
                 <button
@@ -273,11 +299,11 @@ export default function AccountPanel({
                     setFailure(null);
                   }}
                 >
-                  取消
+                  {'Отмена'}
                 </button>
                 <button className="button primary" disabled={working || !token.trim()}>
                   <Check />
-                  {working ? '保存中…' : '保存并使用'}
+                  {working ? 'Сохранение…' : 'Сохранить и использовать'}
                 </button>
               </div>
             </form>
@@ -285,7 +311,7 @@ export default function AccountPanel({
           {signedOut && state.login && (
             <form
               className="account-login"
-              aria-label="登录 Claude 账号"
+              aria-label={'Войти в аккаунт Claude'}
               onSubmit={(event) => {
                 event.preventDefault();
                 void act({ type: 'account.code', code: code.trim() }).then((sent) => {
@@ -295,10 +321,15 @@ export default function AccountPanel({
               }}
             >
               {state.login.method === 'setup-token' && (
-                <p>正在通过服务端生成 setup token；完成授权后自动保存，并显示一次供你复制。</p>
+                <p>
+                  {
+                    'Токен установки генерируется через сервер; он будет автоматически сохранен после завершения авторизации и отображен один раз для копирования.'
+                  }
+                </p>
               )}
               <p>
-                <strong>1</strong>在浏览器打开官方授权页并登录。
+                <strong>1</strong>
+                {'Открой официальную страницу авторизации в браузере и войди в аккаунт.'}
               </p>
               <div className="account-login-actions">
                 <button
@@ -308,12 +339,12 @@ export default function AccountPanel({
                     if (window.desktop)
                       void window.desktop
                         .openExternal(state.login!.url)
-                        .catch(() => setFailure('无法打开浏览器，请复制链接。'));
+                        .catch(() => setFailure('Невозможно открыть браузер, скопируйте ссылку.'));
                     else window.open(state.login!.url, '_blank', 'noopener');
                   }}
                 >
                   <ExternalLink />
-                  打开授权页
+                  {'Открыть страницу авторизации'}
                 </button>
                 <button
                   type="button"
@@ -324,19 +355,20 @@ export default function AccountPanel({
                         setCopied(true);
                         setTimeout(() => setCopied(false), 2000);
                       },
-                      () => setFailure('复制失败，请重试。'),
+                      () => setFailure('Не удалось скопировать. Попробуй ещё раз.'),
                     );
                   }}
                 >
                   {copied ? <Check /> : <Copy />}
-                  {copied ? '已复制' : '复制链接'}
+                  {copied ? 'Скопировано' : 'Копировать ссылку'}
                 </button>
               </div>
               <p>
-                <strong>2</strong>把授权页最后显示的代码粘贴到这里。
+                <strong>2</strong>
+                {'Вставь сюда код, который появится в конце авторизации.'}
               </p>
               <input
-                aria-label="授权码"
+                aria-label={'Код авторизации'}
                 value={code}
                 onChange={(event) => setCode(event.target.value)}
                 spellCheck={false}
@@ -352,49 +384,49 @@ export default function AccountPanel({
                     void act({ type: 'account.cancel' });
                   }}
                 >
-                  取消
+                  {'Отмена'}
                 </button>
                 <button className="button primary" disabled={working || codeSent || !code.trim()}>
                   {codeSent ? <LoaderCircle className="spinning" /> : <Check />}
-                  {codeSent ? '确认中…' : '完成登录'}
+                  {codeSent ? 'Подтверждение…' : 'Завершить вход'}
                 </button>
               </div>
             </form>
           )}
-          <Row title="登录方式">
+          <Row title={'Способ входа'}>
             <span className="setting-value">
               {signedOut
-                ? '未登录'
+                ? 'Вход не выполнен'
                 : usesToken
                   ? 'Setup token'
                   : state?.authMethod === 'claude.ai'
-                    ? '浏览器授权'
-                    : (state?.authMethod ?? '未读取')}
+                    ? 'Авторизация через браузер'
+                    : (state?.authMethod ?? 'Данные не получены')}
             </span>
           </Row>
-          <Row title="组织">
+          <Row title={'Организация'}>
             <span className="setting-value">
-              {usesToken ? '令牌未提供' : (account?.organization ?? '未提供')}
+              {usesToken ? 'Токен не предоставлен' : (account?.organization ?? 'Не предусмотрено')}
             </span>
           </Row>
-          <Row title="模型服务">
+          <Row title={'Сервис модели'}>
             <span className="setting-value">
               {account?.apiProvider === 'firstParty'
                 ? 'Anthropic'
-                : (account?.apiProvider ?? '未读取')}
+                : (account?.apiProvider ?? 'Данные не получены')}
             </span>
           </Row>
-          <Row title="认证来源">
+          <Row title={'Источник авторизации'}>
             <span className="setting-value">
               {usesToken
                 ? 'Setup token'
-                : (account?.tokenSource ?? account?.apiKeySource ?? '未提供')}
+                : (account?.tokenSource ?? account?.apiKeySource ?? 'Не предусмотрено')}
             </span>
           </Row>
           {state?.loggedIn && state.loginExpiresAt && (
-            <Row title="登录有效期" detail={loginExpiry(state.loginExpiresAt)}>
+            <Row title={'Срок действия авторизации'} detail={loginExpiry(state.loginExpiresAt)}>
               <span className="setting-value">
-                {new Date(state.loginExpiresAt).toLocaleDateString('zh-CN')}
+                {new Date(state.loginExpiresAt).toLocaleDateString('ru-RU')}
               </span>
             </Row>
           )}
@@ -403,12 +435,12 @@ export default function AccountPanel({
       {!usageOnly && (
         <div className="page-heading account-section-title">
           <h2>
-            订阅用量
-            <HelpLink article="quota" title="额度怎么算、怎么省" />
+            {'Расход лимитов подписки'}
+            <HelpLink article="quota" title={'Как считаются лимиты и как их экономить'} />
           </h2>
           <button type="button" className="button secondary" onClick={() => setLog('today')}>
             <ListOrdered />
-            调用日志
+            {'Журнал запросов'}
           </button>
         </div>
       )}
@@ -421,8 +453,8 @@ export default function AccountPanel({
                   <strong>{quotaName(window.name) ?? window.name}</strong>
                   <span>
                     {window.utilization == null
-                      ? '使用量未提供'
-                      : `${window.utilization}% 已用 · ${Math.max(0, 100 - window.utilization)}% 剩余`}
+                      ? 'Использование не предусмотрено'
+                      : `Использовано ${window.utilization}% · Осталось ${Math.max(0, 100 - window.utilization)}%`}
                   </span>
                 </div>
                 {window.utilization != null && (
@@ -430,22 +462,25 @@ export default function AccountPanel({
                 )}
                 <small>
                   {window.resetsAt
-                    ? `重置：${new Date(window.resetsAt).toLocaleString('zh-CN')}`
-                    : '重置时间未提供'}
+                    ? `Сброс: ${new Date(window.resetsAt).toLocaleString('ru-RU')}`
+                    : 'Время сброса не указано'}
                 </small>
                 {(() => {
                   const period = summary?.windows.find((item) => item.name === window.name);
                   if (!period) return null;
                   const text = (
                     <>
-                      本周期 {period.requests.toLocaleString('zh-CN')} 次请求 ·{' '}
+                      {'За этот период: '}
+                      {period.requests.toLocaleString('ru-RU')}
+                      {' запросов · '}{' '}
                       {tokens(
                         period.inputTokens +
                           period.outputTokens +
                           period.cacheReadTokens +
                           period.cacheCreationTokens,
                       )}{' '}
-                      tokens · 等价 {dollars(period.costUsd)}
+                      {'жетоны · эквивалент '}
+                      {dollars(period.costUsd)}
                     </>
                   );
                   return usageOnly ? (
@@ -454,7 +489,7 @@ export default function AccountPanel({
                     <button
                       type="button"
                       className="quota-period"
-                      title="查看本周期的调用日志"
+                      title={'Посмотреть журнал вызовов этого цикла'}
                       onClick={() => setLog(window.name)}
                     >
                       {text}
@@ -463,25 +498,31 @@ export default function AccountPanel({
                 })()}
               </div>
             ))}
-            {!quota.rateLimits.windows.length && <p className="muted">原生接口未返回额度窗口。</p>}
+            {!quota.rateLimits.windows.length && (
+              <p className="muted">{'Собственный интерфейс не возвращает окно квоты.'}</p>
+            )}
             <p className="account-updated">
               {quota.rateLimits.measuredAt &&
-                `更新于 ${new Date(quota.rateLimits.measuredAt).toLocaleTimeString('zh-CN')}`}
+                `Обновлено: ${new Date(quota.rateLimits.measuredAt).toLocaleTimeString('ru-RU')}`}
             </p>
           </div>
         ) : (
           <p className="muted">
             {quota?.error ??
               quotaUnavailable ??
-              (quota?.rateLimits ? '当前账号未提供订阅额度' : '等待读取原生额度')}
+              (quota?.rateLimits
+                ? 'Для текущего аккаунта не предусмотрена квота подписки'
+                : 'Ожидание чтения собственной квоты')}
           </p>
         )}
         <Row
-          title="运行中每分钟读取一次额度"
-          detail="各会话、各设备共用这一次读取；关闭后只记录回复里自带的额度，上方的刷新照常读取"
+          title={'Квота считывается каждую минуту во время работы.'}
+          detail={
+            'Каждый сессия и каждое устройство разделяют это чтение; после закрытия записывается только сумма, включенная в ответ, а обновление выше читается как обычно.'
+          }
         >
           <Switch
-            label="运行中每分钟读取一次额度"
+            label={'Квота считывается каждую минуту во время работы.'}
             checked={quotaReads}
             onChange={(value) => setPrefs((prefs) => ({ ...prefs, quotaReads: value }))}
           />

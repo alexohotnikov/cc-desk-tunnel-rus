@@ -62,7 +62,7 @@ const named = (name) => {
   const text = String(name ?? '')
     .replace(/\s+/g, ' ')
     .trim();
-  if (text.length > 24) throw new Error('名称最多 24 个字。');
+  if (text.length > 24) throw new Error('Имя может содержать до 24 символов.');
   return text;
 };
 function list(base) {
@@ -76,12 +76,12 @@ function list(base) {
 }
 function taken(entries, name, except) {
   if (name && entries.some((entry) => entry.id !== except && entry.name === name))
-    throw new Error('已有同名的连接。');
+    throw new Error('Соединение с таким именем уже существует.');
 }
 function rename(base, id, name) {
   const entries = list(base);
   const entry = entries.find((item) => item.id === id);
-  if (!entry) throw new Error('这个连接已不存在。');
+  if (!entry) throw new Error('Это подключение больше не существует.');
   entry.name = named(name);
   taken(entries, entry.name, id);
   writeShared(base, 'connections', entries);
@@ -179,7 +179,7 @@ function tell(base, id, command) {
 // in it is `pending`: a mistyped address leaves no record, and its directory goes once its window has.
 function create(base, login) {
   const entries = list(base);
-  if (entries.length >= limit) throw new Error(`最多保存 ${limit} 个连接。`);
+  if (entries.length >= limit) throw new Error(`Можно сохранить максимум соединений ${limit}.`);
   const id = randomBytes(4).toString('hex');
   mkdirSync(directory(base, id), { recursive: true });
   writeSettings(base, id, { login, pending: Date.now() });
@@ -256,8 +256,10 @@ function busy(base, except) {
 // Sessions are the service's and stay there.
 function remove(base, id) {
   const entries = list(base);
-  if (!entries.some((entry) => entry.id === id)) throw new Error('这个连接已不存在。');
-  if (running(base, id)) throw new Error('这个连接的窗口还开着，请先退出它。');
+  if (!entries.some((entry) => entry.id === id))
+    throw new Error('Это подключение больше не существует.');
+  if (running(base, id))
+    throw new Error('Окно этого подключения все еще открыто, сначала закройте его.');
   if (autoLogin(base) === id) setAutoLogin(base, id, false);
   writeShared(
     base,

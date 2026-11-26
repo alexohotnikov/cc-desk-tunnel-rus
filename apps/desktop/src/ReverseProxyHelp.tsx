@@ -28,28 +28,33 @@ export default function ReverseProxyHelp({
   try {
     config = proxyConfiguration(kind, { domain, path, upstream, serverName, trustFile });
   } catch (reason) {
-    error = reason instanceof Error ? reason.message : '请检查配置。';
+    error = reason instanceof Error ? reason.message : 'Пожалуйста, проверьте конфигурацию.';
   }
   async function copy() {
     try {
       await copyText(config);
-      setCopyState({ config, message: '配置已复制' });
+      setCopyState({ config, message: 'Конфигурация скопирована.' });
     } catch {
-      setCopyState({ config, message: '复制失败，请选中下方配置手动复制。' });
+      setCopyState({
+        config,
+        message: 'Не удалось скопировать. Выберите конфигурацию ниже, чтобы скопировать вручную.',
+      });
     }
   }
   return (
     <details className="web-proxy-help">
       <summary>
-        反向代理配置示例 <ChevronRight />
+        {'Пример настройки обратного прокси '}
+        <ChevronRight />
       </summary>
       <div className="web-proxy-fields">
         <p className="muted">
-          先保存访问域名、路径和反向代理
-          IP，再在反代机器部署配置。以下字段仅用于生成示例，不修改服务端。
+          {
+            'Сначала сохраните имя домена доступа, путь и IP-адрес обратного прокси-сервера, а затем разверните конфигурацию на обратном прокси-сервере. Следующие поля используются только для создания примеров и не изменяют сервер.'
+          }
         </p>
         <label>
-          上游 HTTPS 地址
+          {'Восходящий адрес HTTPS'}
           <input
             value={upstream}
             onChange={(event) => setUpstream(event.target.value)}
@@ -57,36 +62,43 @@ export default function ReverseProxyHelp({
             spellCheck={false}
           />
           <small className="muted">
-            已按当前连接填写；请核对反代机器可达的后端地址，避免填写新域名造成循环转发。
+            {
+              'Заполнено в соответствии с текущим подключением; пожалуйста, проверьте внутренний адрес, доступный машине, предотвращающей генерацию, чтобы избежать ввода нового доменного имени и возникновения циклической переадресации.'
+            }
           </small>
         </label>
         <label>
-          上游证书校验名
+          {'Контрольное имя сертификата восходящего потока'}
           <input
             value={serverName}
             onChange={(event) => setServerName(event.target.value)}
             spellCheck={false}
           />
           <small className="muted">
-            必须与上游证书 SAN 中的 DNS 名称一致；默认部署自签名为 cc-desk-tunnel.local。
+            {
+              'Должно совпадать с именем DNS в восходящем сертификате SAN; самоподпись развертывания по умолчанию — cc-desk-tunnel.local.'
+            }
           </small>
         </label>
         <label>
-          受信任 PEM 文件
+          {'Надежные файлы PEM'}
           <input
             value={trustFile}
             onChange={(event) => setTrustFile(event.target.value)}
             spellCheck={false}
           />
           <small className="muted">
-            填反代机器上的文件路径。自签名使用证书本身；CA 签发的证书使用对应的根 CA 信任文件。
+            {
+              'Укажите путь к файлу на машине создания. При самоподписании используется сам сертификат; Сертификаты, подписанные центром сертификации, используют соответствующий файл доверия корневого центра сертификации.'
+            }
           </small>
         </label>
         <details className="web-proxy-trust">
-          <summary>如何准备信任文件</summary>
+          <summary>{'Как подготовить файл доверия'}</summary>
           <p className="muted">
-            从部署机器安全复制公开证书，不复制私钥。默认 Docker
-            自签名部署可导出下列文件；若更改过数据目录或证书，请使用实际文件。
+            {
+              'Надежно копирует общедоступный сертификат с компьютера развертывания без копирования закрытого ключа. Самозаверяющее развертывание Docker по умолчанию может экспортировать следующие файлы: Если каталог данных или сертификат были изменены, используйте настоящие файлы.'
+            }
           </p>
           <pre>
             <code>
@@ -95,13 +107,13 @@ export default function ReverseProxyHelp({
             </code>
           </pre>
           <p className="muted">
-            核对 SAN 和桌面连接的 SHA-256 指纹后，将 upstream.pem
-            安全复制到上方路径，并允许反代进程读取。指纹只用于核对，不能替代 PEM
-            文件。自签名证书更新后需同步信任文件。
+            {
+              'После проверки отпечатков SHA-256 соединений SAN и рабочего стола безопасно скопируйте upstream.pem по указанному выше пути и позвольте процессу антигенерации прочитать его. Отпечатки пальцев используются только для проверки и не могут заменить файлы PEM. После обновления самозаверяющего сертификата необходимо синхронизировать файл доверия.'
+            }
           </p>
         </details>
         <div className="web-proxy-toolbar">
-          <div className="segmented" aria-label="反向代理软件">
+          <div className="segmented" aria-label={'Программное обеспечение для обратного прокси'}>
             {(['nginx', 'caddy'] as const).map((value) => (
               <button
                 type="button"
@@ -115,23 +127,29 @@ export default function ReverseProxyHelp({
               </button>
             ))}
           </div>
-          <IconButton title="复制反代配置" disabled={!config} onClick={() => void copy()}>
+          <IconButton
+            title={'Копирование конфигурации антигенерации'}
+            disabled={!config}
+            onClick={() => void copy()}
+          >
             <Copy />
           </IconButton>
         </div>
         {error ? (
           <p className="muted">{error}</p>
         ) : (
-          <pre aria-label="反代配置">
+          <pre aria-label={'Конфигурация против генерации'}>
             <code>{config}</code>
           </pre>
         )}
         {config && copyState.config === config && <small role="status">{copyState.message}</small>}
         <p className="muted">
           {kind === 'nginx'
-            ? '替换域名证书与私钥路径，执行 nginx -t 后再重载。'
-            : 'Caddy 管理公网域名证书；执行 caddy validate --config Caddyfile 后再重载。'}
-          示例保留访问路径并校验上游证书，不关闭 TLS 校验。只将反代机器实际来源 IP 加入信任列表。
+            ? 'Замените сертификат доменного имени и путь к закрытому ключу, выполните nginx -t и перезагрузите компьютер.'
+            : 'Caddy управляет сертификатами общедоступных доменных имен; выполните caddy validate --config Caddyfile и затем перезагрузите компьютер.'}
+          {
+            'В примере сохраняется путь доступа и проверяется восходящий сертификат без отключения проверки TLS. Добавляйте в список доверия только фактический исходный IP-адрес машины, препятствующей генерации.'
+          }
         </p>
       </div>
     </details>

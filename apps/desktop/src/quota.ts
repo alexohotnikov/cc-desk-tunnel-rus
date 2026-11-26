@@ -14,8 +14,8 @@ export function quotaFigures(limits: NonNullable<AccountQuota['rateLimits']> | n
     )
     .sort((a, b) => b.utilization! - a.utilization!)[0];
   return [
-    ...(hour ? [{ label: '5 小时', ...hour }] : []),
-    ...(week ? [{ label: '每周', ...week }] : []),
+    ...(hour ? [{ label: 'За 5 часов', ...hour }] : []),
+    ...(week ? [{ label: 'За неделю', ...week }] : []),
   ].map(({ label, utilization, resetsAt }) => ({
     label,
     used: Math.round(utilization!),

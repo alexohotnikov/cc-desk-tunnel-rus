@@ -15,11 +15,11 @@ import { IconButton } from './ui.tsx';
 import { modelDetail, modelName } from './modelNames.ts';
 
 const effortNames: Record<Effort, string> = {
-  low: '低',
-  medium: '中',
-  high: '高',
-  xhigh: '极高',
-  max: '最高',
+  low: 'Низкая',
+  medium: 'Средняя',
+  high: 'Высокая',
+  xhigh: 'Очень высокая',
+  max: 'Максимальная',
 };
 export default function ComposerControls({
   model,
@@ -82,7 +82,7 @@ export default function ComposerControls({
   const levels = chosen?.supportedEffortLevels ?? [];
   const actual = nativeSession?.effort;
   const shownEffort = preview ?? effort ?? actual;
-  const label = chosen ? modelName(chosen) : (model ?? '原生默认');
+  const label = chosen ? modelName(chosen) : (model ?? 'По умолчанию в Claude Code');
   async function saveEffort() {
     dragging.current = false;
     if (!commitPending.current || disabled) return;
@@ -107,17 +107,17 @@ export default function ComposerControls({
         <button
           type="button"
           className={`quota-note ${fullest >= 90 ? 'danger' : fullest >= 70 ? 'warn' : ''}`}
-          aria-label="额度已用"
+          aria-label={'Лимит использован'}
           title={[
             ...quota.map(
               (figure) =>
-                `${figure.label}额度已用 ${figure.used}%${
+                `Квота ${figure.label} использована ${figure.used}%${
                   figure.resetsAt
-                    ? `，${new Date(figure.resetsAt).toLocaleString('zh-CN')} 重置`
+                    ? `, ${new Date(figure.resetsAt).toLocaleString('ru-RU')} сброс`
                     : ''
                 }`,
             ),
-            '点击查看账号与额度',
+            'Нажмите, чтобы просмотреть номер счета и лимит',
           ].join('\n')}
           onClick={openAccount}
         >
@@ -130,7 +130,7 @@ export default function ComposerControls({
           type="button"
           className="model-trigger"
           disabled={disabled}
-          aria-label="模型与推理强度"
+          aria-label={'Модель и глубина рассуждений'}
           aria-expanded={open}
           onClick={() => {
             setOpen((value) => !value);
@@ -138,20 +138,24 @@ export default function ComposerControls({
           }}
         >
           <span>{label}</span>
-          <small>{effort ? effortNames[effort] : actual ? effortNames[actual] : '默认'}</small>
+          <small>
+            {effort ? effortNames[effort] : actual ? effortNames[actual] : 'По умолчанию'}
+          </small>
           <ChevronDown />
         </button>
         {open && (
           <div
             className={`model-menu${choosing ? ' choosing' : ''}`}
             role="dialog"
-            aria-label="模型与推理强度"
+            aria-label={'Модель и глубина рассуждений'}
           >
             <div className="effort-view" hidden={choosing}>
               <div className="effort-heading">
-                <strong>{shownEffort ? effortNames[shownEffort] : '原生默认'}</strong>
+                <strong>
+                  {shownEffort ? effortNames[shownEffort] : 'По умолчанию в Claude Code'}
+                </strong>
                 <IconButton
-                  title="恢复默认推理强度"
+                  title={'Сбросить глубину рассуждений'}
                   disabled={disabled}
                   onClick={() => {
                     setPreview(null);
@@ -174,12 +178,14 @@ export default function ComposerControls({
                         : 0,
                     } as CSSProperties
                   }
-                  aria-label="推理强度"
+                  aria-label={'Глубина рассуждений'}
                   disabled={disabled}
                   type="range"
                   min={0}
                   max={levels.length - 1}
-                  aria-valuetext={shownEffort ? effortNames[shownEffort] : '原生默认'}
+                  aria-valuetext={
+                    shownEffort ? effortNames[shownEffort] : 'По умолчанию в Claude Code'
+                  }
                   value={Math.max(0, levels.indexOf(shownEffort ?? 'high'))}
                   data-unset={shownEffort ? undefined : ''}
                   onPointerDown={(event) => {
@@ -249,9 +255,9 @@ export default function ComposerControls({
               <>
                 <button type="button" className="model-back" onClick={() => setChoosing(false)}>
                   <ArrowLeft />
-                  选择模型
+                  {'Выбрать модель'}
                 </button>
-                <div className="model-options" role="listbox" aria-label="模型">
+                <div className="model-options" role="listbox" aria-label={'Модель'}>
                   <button
                     type="button"
                     role="option"
@@ -262,7 +268,7 @@ export default function ComposerControls({
                       setOpen(false);
                     }}
                   >
-                    <span>默认模型</span>
+                    <span>{'Модель по умолчанию'}</span>
                     {model === null && <Check />}
                   </button>
                   {capabilities?.models
@@ -289,11 +295,15 @@ export default function ComposerControls({
                   type="button"
                   className="model-refresh"
                   disabled={disabled || refreshing || !canRefreshModels}
-                  title={canRefreshModels ? undefined : '有会话正在运行，结束后可刷新'}
+                  title={
+                    canRefreshModels
+                      ? undefined
+                      : 'Сеанс запущен, и его можно обновить после его завершения.'
+                  }
                   onClick={refresh}
                 >
                   <RotateCcw />
-                  {refreshing ? '正在刷新模型列表…' : '刷新模型列表'}
+                  {refreshing ? 'Обновление списка моделей…' : 'Обновить список моделей'}
                 </button>
               </>
             )}

@@ -92,10 +92,10 @@ export function filePlaces(
 ): FilePlace[] {
   const local = platformOf(here) === 'win32' ? 'windows' : 'posix';
   return [
-    { id: 'local', label: '本机', kind: 'local', style: local },
+    { id: 'local', label: 'Этот компьютер', kind: 'local', style: local },
     // Shown without an SFTP server too, where the panel says what the service lacks.
     ...(files
-      ? [{ id: 'server', label: '服务端', kind: 'server' as const, style: 'posix' as const }]
+      ? [{ id: 'server', label: 'Сервер', kind: 'server' as const, style: 'posix' as const }]
       : []),
     // Other computers are reached through the service, which offers files at all only with `files`.
     ...devices

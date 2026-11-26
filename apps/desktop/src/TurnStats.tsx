@@ -20,13 +20,18 @@ export default function TurnStats({ stats }: { stats: Stats }) {
     <div className="turn-stats" ref={container}>
       <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         <Database />
-        {summary || '用量明细'}
+        {summary || 'Детали дозировки'}
       </button>
       {open && (
-        <div className="turn-stats-card" role="dialog" aria-label="本轮用量" ref={card}>
+        <div
+          className="turn-stats-card"
+          role="dialog"
+          aria-label={'Дозировка для этого раунда'}
+          ref={card}
+        >
           <header>
             <Database />
-            <strong>本轮用量</strong>
+            <strong>{'Дозировка для этого раунда'}</strong>
             {total && <b>{total.value}</b>}
           </header>
           <dl>
@@ -39,7 +44,13 @@ export default function TurnStats({ stats }: { stats: Stats }) {
                 </div>
               ))}
           </dl>
-          {stats.partial && <p>部分模型请求的记录还没有到达，以上数字可能偏小。</p>}
+          {stats.partial && (
+            <p>
+              {
+                'Записи, запрошенные некоторыми моделями, еще не доставлены, и указанное выше число может быть небольшим.'
+              }
+            </p>
+          )}
         </div>
       )}
     </div>

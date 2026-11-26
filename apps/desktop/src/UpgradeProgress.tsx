@@ -20,7 +20,7 @@ export default function UpgradeProgress({ upgrade }: { upgrade: ClientUpgrade })
       {counted ? <progress max={counted} value={step.received ?? 0} /> : <progress />}
       {upgrade.cancellable && (
         <button className="button" type="button" onClick={upgrade.cancel}>
-          取消
+          {'Отмена'}
         </button>
       )}
     </div>

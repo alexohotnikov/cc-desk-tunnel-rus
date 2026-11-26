@@ -55,18 +55,18 @@ test('the quota beside the message box is the five hours and the fullest week', 
       ],
     }),
     [
-      { label: '5 小时', used: 7, resetsAt: null },
-      { label: '每周', used: 79, resetsAt: null },
+      { label: 'За 5 часов', used: 7, resetsAt: null },
+      { label: 'За неделю', used: 79, resetsAt: null },
     ],
   );
   assert.deepEqual(quotaFigures({ available: true, windows: [window('seven_day', 0)] }), [
-    { label: '每周', used: 0, resetsAt: null },
+    { label: 'За неделю', used: 0, resetsAt: null },
   ]);
 });
 
 test("GitHub's alerts in the notes open with their label in the program", () => {
   assert.equal(
     alertLabels('概括\n\n> [!WARNING]\n> **版本变化**：从 A 到 B。\n\n> [!NOTE]\n> 可以暂缓。\n'),
-    '概括\n\n> **注意** · **版本变化**：从 A 到 B。\n\n> **提示** · 可以暂缓。\n',
+    '概括\n\n> **Предупреждение** · **版本变化**：从 A 到 B。\n\n> **Примечание** · 可以暂缓。\n',
   );
 });

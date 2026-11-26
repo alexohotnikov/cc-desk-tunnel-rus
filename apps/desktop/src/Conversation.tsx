@@ -149,10 +149,10 @@ function LinkCardView({ card }: { card: LinkCard }) {
         : link.path;
   const hint =
     link.kind === 'web'
-      ? `单击确认后打开 · ${commandKey ? '⌘' : 'Ctrl'} + 单击直接打开 · 右键可复制地址`
+      ? `Нажмите, чтобы подтвердить и открыть · ${commandKey ? '⌘' : 'Ctrl'}+ Нажмите, чтобы открыть напрямую · Щелкните правой кнопкой мыши, чтобы скопировать адрес`
       : link.kind === 'path'
-        ? '点击打开 · 右键查看更多操作'
-        : `${link.reason}右键可复制路径。`;
+        ? 'Нажмите, чтобы открыть · Щелкните правой кнопкой мыши, чтобы просмотреть дополнительные операции'
+        : `Щелкните правой кнопкой мыши ${link.reason}, чтобы скопировать путь.`;
   return (
     <div
       className={`link-card${card.above ? ' above' : ''}`}
@@ -178,14 +178,16 @@ const commandKey =
 // as the xn-- it really is.
 function LeaveDialog({ url, open, close }: { url: string; open: () => void; close: () => void }) {
   return (
-    <Modal title="打开外部链接" onClose={close}>
+    <Modal title={'Открыть внешнюю ссылку'} onClose={close}>
       <p className="leave-lead">
-        {url.startsWith('mailto:') ? '将用邮件程序打开：' : '将在浏览器中打开：'}
+        {url.startsWith('mailto:')
+          ? 'Откроется с помощью почтовой программы:'
+          : 'Откроется в браузере:'}
       </p>
       <p className="leave-url">{url}</p>
       <div className="dialog-actions">
         <button type="button" className="button" onClick={close}>
-          取消
+          {'Отмена'}
         </button>
         <button
           type="button"
@@ -195,7 +197,7 @@ function LeaveDialog({ url, open, close }: { url: string; open: () => void; clos
             open();
           }}
         >
-          打开
+          {'Открыть'}
         </button>
       </div>
     </Modal>
@@ -218,27 +220,31 @@ function TaskActions({
         type="button"
         className="button"
         disabled={control === 'sent' || live.busy}
-        title="命令接着运行，Claude 不再等它，先做别的；命令结束后 Claude 会收到结果"
+        title={
+          'Команда продолжает выполняться, Claude больше не ждет ее и сначала выполняет другие действия; после завершения команды Claude получит результат'
+        }
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
           live.backgroundTool(tool);
         }}
       >
-        转后台
+        {'Перейти на задний план'}
       </button>
       <button
         type="button"
         className="button"
         disabled={control === 'sent' || live.busy}
-        title="只结束这一条，这一轮不停止，Claude 会接着处理"
+        title={
+          'Только закончите этот раунд, этот раунд не остановится, Claude продолжит обработку.'
+        }
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
           live.endTool(tool);
         }}
       >
-        终止
+        {'прекратить'}
       </button>
     </span>
   );
@@ -272,7 +278,7 @@ function ToolRow({ tool, active, live }: { tool: Tool; active: boolean; live: Li
           <span className="tool-subject" title={subject}>
             {subject}
           </span>
-          {pictures && <ImageIcon className="tool-picture-mark" aria-label="含图片" />}
+          {pictures && <ImageIcon className="tool-picture-mark" aria-label={'С картинками'} />}
           {(added > 0 || removed > 0) && (
             <span className="tool-diff">
               <ins>+{added}</ins>
@@ -280,7 +286,7 @@ function ToolRow({ tool, active, live }: { tool: Tool; active: boolean; live: Li
             </span>
           )}
           <span className="tool-time">
-            {tool.target === 'Windows (simulation)' && '模拟 · '}
+            {tool.target === 'Windows (simulation)' && 'Моделирование · '}
             {tool.endedAt
               ? duration(tool.at, tool.endedAt)
               : running && duration(tool.at, live.now)}
@@ -291,7 +297,7 @@ function ToolRow({ tool, active, live }: { tool: Tool; active: boolean; live: Li
     >
       {() => (
         <div className="tool-detail">
-          <CopyButton text={tool.input} label="复制工具输入" />
+          <CopyButton text={tool.input} label={'Копировать ввод инструмента'} />
           <pre className="tool-input" data-search-content>
             {tool.input}
           </pre>
@@ -304,7 +310,10 @@ function ToolRow({ tool, active, live }: { tool: Tool; active: boolean; live: Li
             <>
               {pictures.text && (
                 <>
-                  <CopyButton text={pictures.text} label="复制工具输出" />
+                  <CopyButton
+                    text={pictures.text}
+                    label={'Копировать выходные данные инструмента'}
+                  />
                   <pre className="tool-output" data-search-content>
                     {pictures.text}
                   </pre>
@@ -312,18 +321,19 @@ function ToolRow({ tool, active, live }: { tool: Tool; active: boolean; live: Li
               )}
               <div className="tool-pictures">
                 {pictures.pictures.map((picture, index) => (
-                  <Picture key={index} src={pictureUrl(picture)} alt={`图片 ${index + 1}`} />
+                  <Picture key={index} src={pictureUrl(picture)} alt={`Изображение ${index + 1}`} />
                 ))}
               </div>
             </>
           ) : (
             tool.output && (
               <>
-                <CopyButton text={tool.output} label="复制工具输出" />
+                <CopyButton text={tool.output} label={'Копировать выходные данные инструмента'} />
                 <pre className="tool-output" data-search-content>
                   {tool.exitCode !== null &&
                     tool.exitCode !== undefined &&
-                    `退出码 ${tool.exitCode}\n`}
+                    `Код выхода ${tool.exitCode}
+`}
                   {tool.output}
                 </pre>
               </>
@@ -334,15 +344,19 @@ function ToolRow({ tool, active, live }: { tool: Tool; active: boolean; live: Li
               className="approval-reason"
               role="note"
               title={
-                tool.safetyCheck ? 'Claude Code 自身的安全检查，任何审批模式都会询问' : undefined
+                tool.safetyCheck
+                  ? 'Собственная проверка безопасности Claude Code, любой режим утверждения будет спрашивать'
+                  : undefined
               }
             >
               <ShieldAlert />
               <span>
                 {tool.safetyCheck && (
                   <b>
-                    Claude Code 安全拦截
-                    {live.bypassing && <i className="approval-tag">绕过时也提醒</i>}
+                    {'Claude Code перехват безопасности'}
+                    {live.bypassing && (
+                      <i className="approval-tag">{'Также предупреждайте при обходе'}</i>
+                    )}
                   </b>
                 )}
                 {tool.approvalReason && <small>{tool.approvalReason}</small>}
@@ -358,7 +372,7 @@ function ToolRow({ tool, active, live }: { tool: Tool; active: boolean; live: Li
                 onClick={() => live.reply(tool, false)}
               >
                 <X />
-                拒绝
+                {'отклонить'}
               </button>
               <button
                 type="button"
@@ -367,7 +381,7 @@ function ToolRow({ tool, active, live }: { tool: Tool; active: boolean; live: Li
                 onClick={() => live.reply(tool, true)}
               >
                 <Check />
-                允许
+                {'разрешить'}
               </button>
             </div>
           )}
@@ -401,7 +415,7 @@ function WorkItems({
             summary={
               <span className="tool-heading">
                 <Brain />
-                <span className="tool-verb">思考</span>
+                <span className="tool-verb">{'Рассуждение'}</span>
                 {preview && <span className="thinking-preview">{firstLine(item.text)}</span>}
               </span>
             }
@@ -539,7 +553,7 @@ function Message({
       {!user && !native && (
         <div className="message-label">
           CC Desk Tunnel
-          <span>模拟</span>
+          <span>{'Моделирование'}</span>
           {stamp}
           <CopyButton text={item.text} />
         </div>
@@ -550,19 +564,22 @@ function Message({
       {user && (
         <div className="message-footer">
           {item.terminal && (
-            <span className="message-delivery" title="在终端里问的，随终端的进展记入这个会话">
-              终端
+            <span
+              className="message-delivery"
+              title={'По запросу в терминале сессия будет записываться по мере работы терминала.'}
+            >
+              {'терминал'}
             </span>
           )}
           {item.delivery && (
             <span className={`message-delivery${item.delivery === 'received' ? '' : ' unsettled'}`}>
               {
                 {
-                  submitted: '已提交',
-                  queued: '等待原生处理',
-                  received: '原生已接收',
-                  not_sent: '未送达原生',
-                  unconfirmed: '接收未确认',
+                  submitted: 'Отправлено',
+                  queued: 'Ожидание родной обработки',
+                  received: 'Родной получил',
+                  not_sent: 'Не обслуживается изначально',
+                  unconfirmed: 'Получить неподтвержденный',
                 }[item.delivery]
               }
             </span>
@@ -572,11 +589,11 @@ function Message({
             <button
               type="button"
               className="message-action"
-              aria-label="编辑重发"
+              aria-label={'Отредактируйте и сделайте репост'}
               title={
                 item.delivery === 'not_sent'
-                  ? '编辑重发：这条消息未送达原生，放回当前会话的输入框，不创建分叉'
-                  : '编辑重发：从这条消息之前分叉出新会话，原会话保留'
+                  ? 'Редактировать и отправить повторно: это сообщение не доставляется в исходное сообщение и помещается обратно в поле ввода текущего сессии без создания ответвления.'
+                  : 'Редактировать и повторно опубликовать: создайте новую беседу, предшествующую этому сообщению, и сохраните исходную беседу.'
               }
               onClick={() => edit(item)}
             >
@@ -606,13 +623,14 @@ function CompactMark({ item, active, now }: { item: Compact; active: boolean; no
       <span>
         {running ? <LoaderCircle className="spinning" /> : <FoldVertical />}
         {running
-          ? '正在压缩上下文'
+          ? 'Сжатие контекста'
           : !item.endedAt
-            ? '上下文压缩未完成'
+            ? 'Сжатие контекста не завершено'
             : item.trigger === 'auto'
-              ? '上下文已自动压缩'
-              : '上下文已压缩'}
-        {item.previousTokens != null && ` · 压缩前 ${item.previousTokens.toLocaleString()} tokens`}
+              ? 'Контекст автоматически сжимается'
+              : 'Контекст сжат'}
+        {item.previousTokens != null &&
+          ` · Токены ${item.previousTokens.toLocaleString()} до сжатия`}
         {timed && ` · ${duration(item.at, item.endedAt ?? now)}`}
       </span>
     </div>
@@ -750,11 +768,12 @@ function TurnView({
                 className="turn-process"
                 summary={
                   <span className={turn.outcome}>
-                    {turn.outcome === 'cancelled' && '已停止 · '}
-                    {turn.outcome === 'failed' && '处理失败 · '}
-                    用时 {spent(turn)}
-                    {turn.tools > 0 && ` · ${turn.tools} 步`}
-                    {notes > 0 && ` · ${notes} 条说明`}
+                    {turn.outcome === 'cancelled' && 'Остановлен · '}
+                    {turn.outcome === 'failed' && 'Обработка не удалась · '}
+                    {'время '}
+                    {spent(turn)}
+                    {turn.tools > 0 && ` · ${turn.tools} шаги`}
+                    {notes > 0 && ` · ${notes} Описание`}
                   </span>
                 }
               >
@@ -1060,7 +1079,11 @@ export default function Conversation({
     void loadEarlier().catch((error: unknown) => {
       if (shownSession.current !== session.id) return;
       if (error instanceof Error && error.name === 'AbortError') return;
-      setLoadError(error instanceof Error ? error.message : '更早记录加载失败，请重试');
+      setLoadError(
+        error instanceof Error
+          ? error.message
+          : 'Не удалось загрузить предыдущие записи. Повторите попытку.',
+      );
     });
   };
   useLayoutEffect(() => {
@@ -1099,7 +1122,7 @@ export default function Conversation({
       {session && (
         <div className="conversation-tools">
           <span role="status">{copyStatus}</span>
-          <IconButton title="打开对话查找" onClick={openFind}>
+          <IconButton title={'Открыть поиск беседы'} onClick={openFind}>
             <Search />
           </IconButton>
         </div>
@@ -1133,18 +1156,20 @@ export default function Conversation({
           const block = target.closest('pre');
           const copy = (text: string) => {
             void copyText(text).then(
-              () => setCopyStatus('已复制'),
-              () => setCopyStatus('复制失败，请重试'),
+              () => setCopyStatus('Скопировано'),
+              () => setCopyStatus('Не удалось скопировать. Попробуй ещё раз'),
             );
           };
           const items: MenuItem[] = [
-            { label: '复制', disabled: !selection, run: () => copy(selection) },
-            ...(block ? [{ label: '复制代码', run: () => copy(block.textContent ?? '') }] : []),
+            { label: 'Копировать', disabled: !selection, run: () => copy(selection) },
+            ...(block
+              ? [{ label: 'Скопировать код', run: () => copy(block.textContent ?? '') }]
+              : []),
             ...(message
-              ? [{ label: '复制消息', run: () => copy(message.dataset.copyText ?? '') }]
+              ? [{ label: 'Копировать сообщение', run: () => copy(message.dataset.copyText ?? '') }]
               : []),
             {
-              label: '全选',
+              label: 'Выделить всё',
               run: () => {
                 if (!transcriptRoot.current) return;
                 const range = document.createRange();
@@ -1154,7 +1179,7 @@ export default function Conversation({
                 selected?.addRange(range);
               },
             },
-            { label: '查找', separated: true, run: openFind },
+            { label: 'Найти', separated: true, run: openFind },
           ];
           const { clientX: x, clientY: y } = event;
           const element = target.closest<HTMLElement>('[data-link]');
@@ -1177,7 +1202,7 @@ export default function Conversation({
                   ...(openInFiles && link.kind !== 'web'
                     ? [
                         {
-                          label: '在文件面板显示',
+                          label: 'Показать на панели файлов',
                           run: () => openInFiles(link.path, link.kind === 'path'),
                         },
                       ]
@@ -1287,7 +1312,7 @@ export default function Conversation({
         {!session ? (
           <div className="empty-state">
             <MessageSquare />
-            <h2>新会话</h2>
+            <h2>{'Новая сессия'}</h2>
             <button
               type="button"
               className="button primary"
@@ -1295,7 +1320,7 @@ export default function Conversation({
               onClick={newSession}
             >
               <Plus />
-              新建会话
+              {'Новая сессия'}
             </button>
           </div>
         ) : (
@@ -1313,12 +1338,12 @@ export default function Conversation({
                 onClick={loadMore}
               >
                 <ArrowUpToLine />
-                {history.loadingEarlier ? '加载中' : '加载更早记录'}
+                {history.loadingEarlier ? 'Загрузка' : 'Загрузить старые записи'}
               </button>
             )}
             {history?.loading && (
               <div className="history-status" role="status">
-                同步会话
+                {'Синхронизация сессии'}
               </div>
             )}
             {turns.length === 0 && !history?.loading && (
@@ -1328,7 +1353,7 @@ export default function Conversation({
                 <span className="empty-project">{session.projectPath}</span>
                 {suggestions && suggest && suggestions.length > 0 && (
                   <div className="empty-suggestions">
-                    <small>可以这样开始</small>
+                    <small>{'Вы можете начать так'}</small>
                     {suggestions.map((text) => (
                       <button
                         type="button"
@@ -1342,7 +1367,7 @@ export default function Conversation({
                     ))}
                     {moreExamples && (
                       <button type="button" className="text-link" onClick={moreExamples}>
-                        更多用法
+                        {'Больше использования'}
                       </button>
                     )}
                   </div>
@@ -1365,14 +1390,19 @@ export default function Conversation({
               <div className="background-tasks">
                 <div className="run-indicator" role="status">
                   <span className={`running-dot${connected ? ' breathing' : ''}`} />
-                  后台任务{tasks.length ? ` ${tasks.length} 个` : ''} · Claude
-                  已答完，任务结束后会接着处理
-                  {!ownsRun && ' · 所在设备不在线'}
+                  {'Фоновая задача'}
+                  {tasks.length ? ` ${tasks.length}` : ''}
+                  {
+                    ' · На запрос Claude получен ответ, который будет обработан после завершения задачи.'
+                  }
+                  {!ownsRun && ' · Устройство не онлайн'}
                 </div>
                 {/* The run is still on, so the controls that need it over are greyed out; this says why. */}
                 <p className="background-hint">
-                  任务结束前不能更改模型、思考强度和审批模式，也不能改名、分叉或编辑重发
-                  {ownsRun && '；消息可以照常发送'}。
+                  {
+                    'Модель, интенсивность мышления и режим утверждения нельзя изменить до завершения задачи, а также нельзя переименовывать, разветвлять, редактировать и переиздавать.'
+                  }
+                  {ownsRun && ';Сообщения можно отправлять как обычно'}。
                 </p>
                 <ul>
                   {tasks.map((task) => (
@@ -1392,7 +1422,7 @@ export default function Conversation({
                         disabled={!connected || !ownsRun || busy}
                         onClick={() => stopTask(task.id)}
                       >
-                        结束
+                        {'конец'}
                       </button>
                     </li>
                   ))}
@@ -1404,7 +1434,7 @@ export default function Conversation({
                     disabled={!connected || !ownsRun || busy}
                     onClick={stop}
                   >
-                    全部结束
+                    {'повсюду'}
                   </button>
                 )}
               </div>
@@ -1415,7 +1445,7 @@ export default function Conversation({
                 <span
                   className={`running-dot${session.activeRun.activity === 'working' && connected ? ' breathing' : ''}`}
                 />
-                {`${terminalState(session.activeRun.activity)} · 进展随后显示在这里，关闭终端后可以在这里接着聊`}
+                {`${terminalState(session.activeRun.activity)}· Здесь будет отображаться прогресс. Вы можете продолжить общение здесь после закрытия терминала.`}
               </div>
             )}
             {session.activeRun &&
@@ -1430,13 +1460,15 @@ export default function Conversation({
                   )}
                   clock={clock}
                   connected={connected}
-                  suffix={ownsRun ? '' : ' · 所在设备不在线'}
+                  suffix={ownsRun ? '' : ' · Устройство не онлайн'}
                 />
               ) : (
                 <div className="run-indicator" role="status">
                   <span className="running-dot" />
-                  {session.activeRun.waiting === 'question' ? '等待回答' : '等待审批'}
-                  {!ownsRun && ' · 所在设备不在线'}
+                  {session.activeRun.waiting === 'question'
+                    ? 'Ожидает ответа'
+                    : 'Ожидает подтверждения'}
+                  {!ownsRun && ' · Устройство не онлайн'}
                 </div>
               ))}
           </div>
@@ -1444,7 +1476,7 @@ export default function Conversation({
         {session && away && (
           <div className="to-end">
             <IconButton
-              title="回到底部"
+              title={'назад вниз'}
               className="to-end-button"
               onClick={() => {
                 rejoin();
@@ -1457,7 +1489,11 @@ export default function Conversation({
         )}
       </div>
       {contextMenu && (
-        <Menu label="对话文字操作" {...contextMenu} onClose={() => setContextMenu(null)} />
+        <Menu
+          label={'Диалоговая текстовая операция'}
+          {...contextMenu}
+          onClose={() => setContextMenu(null)}
+        />
       )}
       {linkCard && !contextMenu && <LinkCardView card={linkCard} />}
       {leaving && (

@@ -7,8 +7,8 @@ import { IconButton } from './ui.tsx';
 const size = (tokens: number) => `${Math.round(tokens / 1000)}K tokens`;
 const span = (minutes: number) =>
   minutes >= 60
-    ? `${Math.floor(minutes / 60)} 小时${minutes % 60 ? ` ${minutes % 60} 分钟` : ''}`
-    : `${minutes} 分钟`;
+    ? `${Math.floor(minutes / 60)} часов ${minutes % 60 ? ` ${minutes % 60} минут` : ''}`
+    : `${minutes} минут`;
 
 // Shown above the message box of the session being read; closing it hides it until the next turn.
 export default function IdleReminder({
@@ -37,27 +37,40 @@ export default function IdleReminder({
       <Hourglass />
       {reminder.phase === 'before' ? (
         <p>
-          提示缓存约 {reminder.minutes}{' '}
-          分钟后过期。现在压缩读取的是缓存，比过期后再压缩便宜得多（上下文约 {size(reminder.tokens)}
+          {'Тайник чаевых ок. '}
+          {reminder.minutes}{' '}
+          {
+            'Срок действия истекает через несколько минут. Сжатие чтения теперь кэшируется, что намного дешевле, чем сжатие по истечении срока действия (контекст прим. '
+          }
+          {size(reminder.tokens)}
           ）。
         </p>
       ) : (
         <p>
-          距上一轮已过 {span(reminder.minutes)}，提示缓存已过期：下一条消息会按全价重读约{' '}
-          {size(reminder.tokens)} 的上下文。新任务建议新建会话（相当于
-          /clear）；要接着做又想省一些，可以先切到较便宜的模型压缩，再切回原模型。
+          {'Прошло много времени с последнего раунда '}
+          {span(reminder.minutes)}
+          {
+            ', сообщая, что срок действия кеша истек: следующее сообщение будет перечитано за полную стоимость примерно'
+          }{' '}
+          {size(reminder.tokens)}
+          {
+            ' контекст. Для новых задач рекомендуется создать новый сессия (эквивалент /clear); если вы хотите продолжать делать это и хотите сэкономить немного денег, вы можете сначала переключиться на более дешевую модель сжатия, а затем вернуться к исходной модели.'
+          }
         </p>
       )}
       {reminder.phase === 'before' ? (
         <button type="button" className="button primary" disabled={!canCompact} onClick={compact}>
-          现在压缩
+          {'Теперь сожмите'}
         </button>
       ) : (
         <button type="button" className="button secondary" onClick={startFresh}>
-          新建会话
+          {'Новая сессия'}
         </button>
       )}
-      <IconButton title="关闭提醒" onClick={() => setClosed((keys) => [...keys, reminder.key])}>
+      <IconButton
+        title={'Закрыть напоминание'}
+        onClick={() => setClosed((keys) => [...keys, reminder.key])}
+      >
         <X />
       </IconButton>
     </div>

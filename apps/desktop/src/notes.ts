@@ -9,11 +9,11 @@ export function absoluteLinks(text: string, repository: string, version: string)
 // GitHub's alerts in the notes (`> [!WARNING]`), which the program's Markdown does not know: each opens with its
 // label in bold instead.
 const labels: Record<string, string> = {
-  NOTE: '提示',
-  TIP: '提示',
-  IMPORTANT: '重要',
-  WARNING: '注意',
-  CAUTION: '注意',
+  NOTE: 'Примечание',
+  TIP: 'Примечание',
+  IMPORTANT: 'Важно',
+  WARNING: 'Предупреждение',
+  CAUTION: 'Предупреждение',
 };
 export function alertLabels(text: string) {
   return text.replace(

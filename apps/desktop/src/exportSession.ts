@@ -24,34 +24,53 @@ function toolOutput(output: string) {
 export function markdown(session: Session, events: SessionEvent[]) {
   const parts = [
     `# ${session.title}`,
-    `- 项目：\`${session.projectPath}\`\n- 导出时间：${new Date().toLocaleString('zh-CN')}`,
+    `- Проект: \`${session.projectPath}\`
+- Время экспорта: ${new Date().toLocaleString('ru-RU')}`,
   ];
   const step = (item: Step): string[] => {
     if (item.kind === 'assistant') return [item.text];
     if (item.kind === 'notice' || item.kind === 'note') return [`> ${item.text}`];
     if (item.kind === 'compact')
       return [
-        `> ${item.endedAt ? '上下文已压缩' : '上下文压缩未完成'}${item.previousTokens == null ? '' : ` · 压缩前 ${item.previousTokens.toLocaleString()} tokens`}`,
+        `> ${item.endedAt ? 'Контекст сжат' : 'Сжатие контекста не завершено'}${item.previousTokens == null ? '' : ` · Токены ${item.previousTokens.toLocaleString()} до сжатия`}`,
       ];
     if (item.kind === 'tool') {
       const found = planOf(item.input);
       return found
-        ? [`### 计划 · ${item.status}\n\n${found.plan}`]
+        ? [
+            `### План · ${item.status}
+
+${found.plan}`,
+          ]
         : [
-            `<details>\n<summary>工具 ${item.name} · ${item.status}</summary>\n\n${fenced(item.input)}\n</details>`,
+            `<details>
+<summary>Инструмент ${item.name} · ${item.status}</summary>
+
+${fenced(item.input)}
+</details>`,
           ];
     }
     if (item.kind !== 'work') return [];
     return item.items.map((work) =>
       work.kind === 'tool'
-        ? `<details>\n<summary>工具 ${work.name} · ${work.status}</summary>\n\n${fenced(work.input)}\n\n${work.output ? fenced(toolOutput(work.output)) : ''}\n</details>`
-        : `<details>\n<summary>思考</summary>\n\n${work.text}\n</details>`,
+        ? `<details>
+<summary>Инструмент ${work.name} · ${work.status}</summary>
+
+${fenced(work.input)}
+
+${work.output ? fenced(toolOutput(work.output)) : ''}
+</details>`
+        : `<details>
+<summary>Рассуждение</summary>
+
+${work.text}
+</details>`,
     );
   };
   for (const turn of conversation(events)) {
     if (turn.question && !turn.question.continued)
       parts.push(
-        `## 你 · ${new Date(turn.question.at).toLocaleString('zh-CN')}`,
+        `## Ты · ${new Date(turn.question.at).toLocaleString('ru-RU')}`,
         turn.question.text,
       );
     const body = [...turn.steps.flatMap(step), ...(turn.answer ? [turn.answer.text] : [])];
@@ -70,7 +89,7 @@ export async function exportSession(client: ProxyClient, session: Session) {
     await client.waitForHistory(session.id);
   }
   const text = markdown(session, client.shown(session.id));
-  const name = `${session.title.replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim() || '会话'}.md`;
+  const name = `${session.title.replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim() || 'Сессия'}.md`;
   if (window.desktop) return window.desktop.saveFile(name, text);
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));

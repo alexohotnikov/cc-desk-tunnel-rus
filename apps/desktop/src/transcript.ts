@@ -84,7 +84,7 @@ export function transcript(events: SessionEvent[]): TranscriptItem[] {
         kind: 'user',
         id: payload.messageId,
         runId,
-        text: payload.continued ? '继续' : payload.text,
+        text: payload.continued ? 'Продолжить' : payload.text,
         ...(payload.continued ? { continued: true } : {}),
         ...(terminals.has(runId) ? { terminal: true } : {}),
         at,
@@ -116,7 +116,7 @@ export function transcript(events: SessionEvent[]): TranscriptItem[] {
         input: payload.input,
         target: payload.target,
         resolved: false,
-        status: '已请求',
+        status: 'Запрошено',
         state: 'requested',
         at,
       });
@@ -126,7 +126,7 @@ export function transcript(events: SessionEvent[]): TranscriptItem[] {
         tool.approvalId = payload.approvalId;
         tool.approvalReason = payload.reason;
         tool.safetyCheck = payload.safetyCheck;
-        tool.status = '等待审批';
+        tool.status = 'Ожидает подтверждения';
         tool.state = 'approval';
         byApproval.set(payload.approvalId, tool);
       }
@@ -143,7 +143,7 @@ export function transcript(events: SessionEvent[]): TranscriptItem[] {
       const tool = byApproval.get(payload.approvalId);
       if (tool?.kind === 'tool') {
         tool.resolved = true;
-        tool.status = payload.allowed ? '运行中' : '已拒绝';
+        tool.status = payload.allowed ? 'Выполняется' : 'Отклонено';
         tool.state = payload.allowed ? 'running' : 'denied';
         if (payload.mode) tool.mode = payload.mode;
         if (payload.edited) tool.edited = true;
@@ -157,8 +157,8 @@ export function transcript(events: SessionEvent[]): TranscriptItem[] {
         runId,
         text:
           payload.permissionMode === 'plan'
-            ? 'Claude 进入了计划模式：先调研并写出计划，经你批准后才动手'
-            : `审批模式改为「${modeNames[payload.permissionMode]}」`,
+            ? 'Claude перешел в режим планирования: сначала изучите и напишите план, а затем принимайте меры после вашего одобрения.'
+            : `Режим утверждения изменен на «${modeNames[payload.permissionMode]}».`,
         at,
       });
     if (payload.type === 'tool.result') {
@@ -166,11 +166,11 @@ export function transcript(events: SessionEvent[]): TranscriptItem[] {
       if (tool?.kind === 'tool') {
         tool.resolved = true;
         tool.status = {
-          completed: '已完成',
-          cancelled: '已取消',
-          denied: '已拒绝',
-          failed: '失败',
-          unknown: '结果未知',
+          completed: 'Завершено',
+          cancelled: 'Отменено',
+          denied: 'Отклонено',
+          failed: 'Ошибка',
+          unknown: 'Результат неизвестен',
         }[payload.status];
         tool.state = payload.status;
         tool.endedAt = at;
@@ -182,7 +182,7 @@ export function transcript(events: SessionEvent[]): TranscriptItem[] {
       const tool = byId.get(payload.toolId);
       if (tool?.kind === 'tool') {
         tool.liveOutput = (tool.liveOutput ?? '') + payload.text;
-        tool.status = '运行中';
+        tool.status = 'Выполняется';
         tool.state = 'running';
       }
     }
@@ -194,7 +194,7 @@ export function transcript(events: SessionEvent[]): TranscriptItem[] {
       const tool = byId.get(payload.toolId);
       if (tool?.kind === 'tool') {
         tool.elapsedSeconds = payload.elapsedSeconds;
-        tool.status = '运行中';
+        tool.status = 'Выполняется';
         tool.state = 'running';
       }
     }
@@ -235,7 +235,7 @@ export function transcript(events: SessionEvent[]): TranscriptItem[] {
         kind: 'notice',
         id: `status-${sequence}`,
         runId,
-        text: payload.reason ?? '已停止',
+        text: payload.reason ?? 'Остановлено',
         error: false,
         at,
       });

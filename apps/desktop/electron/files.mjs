@@ -149,12 +149,13 @@ function sftpFiles(sftp) {
 // Says what went wrong in the user's words. SFTP's status codes come as `code`.
 export function fileError(error, target) {
   const code = error?.code;
-  if (code === 2 || code === 'ENOENT') return '文件或文件夹不存在。';
+  if (code === 2 || code === 'ENOENT') return 'Файл или папка не существует.';
   if (code === 3 || code === 'EACCES' || code === 'EPERM')
     return target === 'server'
-      ? '没有权限。服务端的密钥、登录凭据和服务数据受保护，不能读取或修改。'
-      : '没有权限访问这个位置。';
-  if (code === 'EEXIST' || code === 'ENOTEMPTY') return '目标位置已有同名文件或文件夹。';
+      ? 'Нет разрешения. Серверные ключи, учетные данные для входа и служебные данные защищены и не могут быть прочитаны или изменены.'
+      : 'У вас нет разрешения на доступ к этому местоположению.';
+  if (code === 'EEXIST' || code === 'ENOTEMPTY')
+    return 'Файл или папка с таким именем уже существует в месте назначения.';
   return error?.message || String(error);
 }
 
@@ -192,7 +193,7 @@ export function createFiles({ open }) {
       });
       if (closed) {
         created.end();
-        throw new Error('文件连接已关闭。');
+        throw new Error('Соединение с файлом закрыто.');
       }
       client = created;
       return created;
@@ -207,8 +208,8 @@ export function createFiles({ open }) {
           ? reject(
               new Error(
                 target === 'server'
-                  ? '服务端没有提供文件访问。'
-                  : '这台电脑现在连不上：它可能不在线，或执行通道尚未就绪。',
+                  ? 'Сервер не обеспечивает доступ к файлам.'
+                  : 'Этот компьютер сейчас недоступен: возможно, он не подключен к сети или канал выполнения еще не готов.',
               ),
             )
           : // Requests still out when the connection goes fail on their own; the session has nothing more to say.
@@ -279,7 +280,7 @@ export function createFiles({ open }) {
     work.catch(() => {});
     let abort;
     const stopped = new Promise((_resolve, reject) => {
-      abort = () => reject(new Error('已取消'));
+      abort = () => reject(new Error('Отменено'));
       if (signal.aborted) abort();
       else signal.addEventListener('abort', abort, { once: true });
     });
@@ -287,7 +288,7 @@ export function createFiles({ open }) {
     return Promise.race([work, stopped]).finally(() => signal.removeEventListener('abort', abort));
   }
   async function copy({ from, to, conflict = 'replace', progress = () => {}, signal }) {
-    if (signal?.aborted) throw new Error('已取消');
+    if (signal?.aborted) throw new Error('Отменено');
     const own = [];
     // The copy's own SFTP sessions, which stopping it ends.
     async function own_(target) {
@@ -327,7 +328,7 @@ export function createFiles({ open }) {
       };
       let temporary;
       for (const item of plan) {
-        if (signal?.aborted) throw new Error('已取消');
+        if (signal?.aborted) throw new Error('Отменено');
         if (item.directory) {
           await write.mkdir(item.directory).catch(() => {});
           continue;
@@ -399,7 +400,7 @@ export function createFiles({ open }) {
       if (temporary) await rm(temporary, { recursive: true, force: true });
       return { files: plan.filter((item) => item.file).length, bytes: total };
     } catch (error) {
-      if (signal?.aborted) throw new Error('已取消');
+      if (signal?.aborted) throw new Error('Отменено');
       throw new Error(fileError(error, to.target), { cause: error });
     } finally {
       signal?.removeEventListener('abort', stop);

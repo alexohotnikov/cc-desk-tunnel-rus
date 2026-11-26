@@ -65,20 +65,24 @@ export function linkTarget(href: string, place: Place | null): Link | null {
   // Another kind of address; a drive letter is one letter.
   if (!path || /^[a-z][a-z\d+.-]+:/i.test(path)) return null;
   const elsewhere = (reason: string): Link => ({ kind: 'elsewhere', path: path!, reason });
-  if (/^[\\/]{2}/.test(path)) return elsewhere('这是网络共享上的路径，不直接打开。');
-  if (/^[~\\]/.test(path)) return elsewhere('这个路径不完整，没法确定在哪里。');
+  if (/^[\\/]{2}/.test(path))
+    return elsewhere('Это путь к сетевому ресурсу, который не открывается напрямую.');
+  if (/^[~\\]/.test(path))
+    return elsewhere('Этот путь неполный и невозможно определить, где он находится.');
   const windows = isWindowsPath(place.projectPath);
   if (/^[a-z]:\//i.test(path) && windows) path = path.replaceAll('/', '\\');
   if (!isWindowsPath(path) && !path.startsWith('/')) path = joined(place.projectPath, path);
   if (isWindowsPath(path) !== windows)
     return elsewhere(
       windows
-        ? '这是服务端上的路径，本机没有这个文件。'
-        : '这是 Windows 上的路径，不在这个会话的电脑上。',
+        ? 'Это путь на сервере. Этот файл не существует на этом компьютере.'
+        : 'Это путь на Windows, а не на компьютере этого сессии.',
     );
   if (!place.here)
     return elsewhere(
-      place.browser ? '在浏览器里打不开电脑上的文件。' : '这个会话的项目在另一台电脑上。',
+      place.browser
+        ? 'Я не могу открыть файлы на своем компьютере в браузере.'
+        : 'Проект для этого сессии находится на другом компьютере.',
     );
   const [line, column] = [found?.[1] ?? found?.[3], found?.[2] ?? found?.[4]].map(
     (value) => Number(value) || undefined,

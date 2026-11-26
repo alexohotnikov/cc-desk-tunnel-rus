@@ -63,7 +63,7 @@ test(
     await writeFile(join(f.directory, '.zshrc'), '/bin/sleep 120\n');
     await assert.rejects(
       captureShellEnvironment('/bin/zsh', f.supervisor, { env: f.env, timeoutMs: 50 }),
-      /超时/,
+      /Время.*истекло/,
     );
     const controller = new AbortController();
     const capturing = captureShellEnvironment('/bin/zsh', f.supervisor, {
@@ -75,15 +75,15 @@ test(
     await writeFile(join(f.directory, '.zshrc'), 'printf "%01000d" 1\n');
     await assert.rejects(
       captureShellEnvironment('/bin/zsh', f.supervisor, { env: f.env, maxBytes: 128 }),
-      /超过大小限制/,
+      /превыша[а-я]*.*размер/i,
     );
   },
 );
 
 test('shell selection rejects relative paths and unsupported shell kinds', posix, async () => {
-  await assert.rejects(resolvePosixShell({ shellPath: 'zsh' }), /绝对路径/);
-  await assert.rejects(resolvePosixShell({ shellPath: '/bin/sh' }), /zsh 或 bash/);
-  await assert.rejects(resolvePosixShell({ shellPath: '/bin/zsh\n' }), /绝对路径/);
+  await assert.rejects(resolvePosixShell({ shellPath: 'zsh' }), /абсолютный путь/);
+  await assert.rejects(resolvePosixShell({ shellPath: '/bin/sh' }), /zsh или bash/);
+  await assert.rejects(resolvePosixShell({ shellPath: '/bin/zsh\n' }), /абсолютный путь/);
 });
 
 test('a login shell of another kind gives way to the one of the system', posix, async (t) => {
@@ -113,11 +113,14 @@ test('shell selection rejects dangling and non-executable aliases', posix, async
   const f = await fixture(t);
   const alias = join(f.directory, 'bash');
   await symlink('missing-version', alias);
-  await assert.rejects(resolvePosixShell({ shellPath: alias }), /找不到本机登录 shell/);
+  await assert.rejects(resolvePosixShell({ shellPath: alias }), /Невозможно найти.*оболочку/);
   await rm(alias);
   await writeFile(join(f.directory, 'bash-versioned'), '#!/bin/bash\n', { mode: 0o600 });
   await symlink('bash-versioned', alias);
-  await assert.rejects(resolvePosixShell({ shellPath: alias }), /无法执行本机登录 shell/);
+  await assert.rejects(
+    resolvePosixShell({ shellPath: alias }),
+    /Невозможно запустить.*оболочку.*права доступа/,
+  );
 });
 
 test(
@@ -128,14 +131,17 @@ test(
     const shell = join(f.directory, 'broken-shell');
     await assert.rejects(
       captureShellEnvironment(shell, f.supervisor, { env: f.env }),
-      /无法启动本机登录 shell（ENOENT）/,
+      /Невозможно запустить.*оболочку.*ENOENT/,
     );
     await writeFile(shell, '#!/bin/sh\nexit 7\n', { mode: 0o700 });
-    await assert.rejects(captureShellEnvironment(shell, f.supervisor, { env: f.env }), /退出码 7/);
+    await assert.rejects(
+      captureShellEnvironment(shell, f.supervisor, { env: f.env }),
+      /Код выхода 7/,
+    );
     await writeFile(shell, '#!/bin/sh\nkill -TERM $$\n');
     await assert.rejects(
       captureShellEnvironment(shell, f.supervisor, { env: f.env }),
-      /信号 SIGTERM/,
+      /сигнал.*SIGTERM/i,
     );
   },
 );

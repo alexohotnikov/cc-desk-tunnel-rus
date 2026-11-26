@@ -28,9 +28,9 @@ import HelpLink from './HelpLink.tsx';
 function activity(session: Session) {
   if (!session.activeRun) return ago(Date.parse(session.updatedAt));
   if (session.activeRun.surface === 'terminal') return terminalState(session.activeRun.activity);
-  if (session.activeRun.waiting === 'background') return '后台任务';
-  if (session.activeRun.status !== 'awaiting_approval') return '运行中';
-  return session.activeRun.waiting === 'question' ? '等待回答' : '等待审批';
+  if (session.activeRun.waiting === 'background') return 'Фоновая задача';
+  if (session.activeRun.status !== 'awaiting_approval') return 'Выполняется';
+  return session.activeRun.waiting === 'question' ? 'Ожидает ответа' : 'Ожидает подтверждения';
 }
 
 const breathing = (run: NonNullable<Session['activeRun']>) =>
@@ -165,7 +165,7 @@ export default function Sidebar({
       const project = inProject(session);
       if (!found(session, project, term)) continue;
       // A session from before computers were told apart, whose folder is not on this one.
-      const entry = entryOf(session.device ?? { id: '', name: '未知设备' });
+      const entry = entryOf(session.device ?? { id: '', name: 'Неизвестное устройство' });
       if (!project) {
         entry.plain.push(session);
         continue;
@@ -218,7 +218,7 @@ export default function Sidebar({
         type="button"
         className="project-toggle"
         aria-expanded={open}
-        aria-label={`${open ? '收起' : '展开'}${label}`}
+        aria-label={`${open ? 'Свернуть' : 'Развернуть'}${label}`}
         onClick={toggle}
       >
         {icon}
@@ -247,7 +247,7 @@ export default function Sidebar({
           className="project-more"
           onClick={() => setListed((value) => toggled(value, key))}
         >
-          {full ? '收起' : `展开显示（还有 ${members.length - kept.length} 个）`}
+          {full ? 'Свернуть' : `Развернуть отображение (есть еще ${members.length - kept.length})`}
         </button>
       </>
     );
@@ -287,7 +287,7 @@ export default function Sidebar({
           <small>{activity(session)}</small>
         </button>
         <IconButton
-          title={isPinned ? '取消置顶' : '置顶'}
+          title={isPinned ? 'Открепить' : 'Закрепить'}
           className="row-action"
           onClick={() =>
             setPrefs((value) => ({
@@ -299,7 +299,7 @@ export default function Sidebar({
           <Pin />
         </IconButton>
         <IconButton
-          title="会话操作"
+          title={'Действия с сессией'}
           className="row-action session-more"
           onClick={(event) => {
             const box = event.currentTarget.getBoundingClientRect();
@@ -318,7 +318,7 @@ export default function Sidebar({
         <span className="brand">CC Desk Tunnel</span>
         <NoticeBell notifications={notifications} open={select} />
         <IconButton
-          title={searching ? '关闭搜索' : '搜索'}
+          title={searching ? 'Закрыть поиск' : 'Поиск'}
           onClick={() => {
             setSearching((value) => !value);
             setSearch('');
@@ -332,7 +332,7 @@ export default function Sidebar({
           <Search />
           <input
             autoFocus
-            aria-label="搜索会话"
+            aria-label={'Поиск сессий'}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => {
@@ -341,7 +341,7 @@ export default function Sidebar({
                 setSearch('');
               }
             }}
-            placeholder="搜索会话或项目"
+            placeholder={'Найти сессию или проект'}
           />
         </label>
       )}
@@ -352,18 +352,22 @@ export default function Sidebar({
         onClick={newSession}
       >
         <SquarePen />
-        新建会话
+        {'Новая сессия'}
       </button>
-      <nav className="session-list" aria-label="会话列表">
-        {pinned.length > 0 && <div className="list-heading">置顶</div>}
+      <nav className="session-list" aria-label={'Список сессий'}>
+        {pinned.length > 0 && <div className="list-heading">{'Закрепить'}</div>}
         {pinned.map(renderSession)}
         {localProjects && (
           <div className="list-heading">
             <span className="list-heading-name">
-              项目
-              <HelpLink article="sessions" title="项目和会话是什么" />
+              {'Проект'}
+              <HelpLink article="sessions" title={'Что такое проекты и сессии'} />
             </span>
-            <IconButton title="添加项目" disabled={!connected || busy} onClick={addProject}>
+            <IconButton
+              title={'Добавить проект'}
+              disabled={!connected || busy}
+              onClick={addProject}
+            >
               <Plus />
             </IconButton>
           </div>
@@ -384,7 +388,7 @@ export default function Sidebar({
               >
                 {foldToggle({
                   open: !collapsed,
-                  label: `项目 · ${name}`,
+                  label: `Проект · ${name}`,
                   icon: collapsed ? <Folder /> : <FolderOpen />,
                   name,
                   members,
@@ -397,7 +401,7 @@ export default function Sidebar({
                 {prefs.pinnedProjects.includes(key) && <Pin className="pin-mark" />}
                 {projectMenu && (
                   <IconButton
-                    title={`项目操作 · ${path}`}
+                    title={`Действия с проектом · ${path}`}
                     className="row-action"
                     onClick={(event) => {
                       const box = event.currentTarget.getBoundingClientRect();
@@ -408,7 +412,7 @@ export default function Sidebar({
                   </IconButton>
                 )}
                 <IconButton
-                  title={`新建会话 · ${path}`}
+                  title={`Новая сессия · ${path}`}
                   className="row-action"
                   disabled={!connected || busy || refreshing}
                   onClick={() => createInProject(path)}
@@ -417,28 +421,38 @@ export default function Sidebar({
                 </IconButton>
               </h2>
               {!collapsed && renderSessions(key, members)}
-              {!collapsed && !members.length && <p className="project-empty">暂无会话</p>}
+              {!collapsed && !members.length && (
+                <p className="project-empty">{'Пока нет сессий'}</p>
+              )}
             </section>
           );
         })}
         {localProjects && groups.length === 0 && (
-          <p className="project-empty">{search ? '没有匹配的项目' : '还没有项目'}</p>
+          <p className="project-empty">{search ? 'Проекты не найдены' : 'Пока нет проектов'}</p>
         )}
-        {plain.length > 0 && <div className="list-heading">最近</div>}
+        {plain.length > 0 && <div className="list-heading">{'Недавние'}</div>}
         {plain.map(renderSession)}
         {others.length > 0 && (
           <section className="project-group">
-            <h2 title="你其他电脑上的项目和会话：那台电脑在线时可以直接在这里操作，离线时可以接到这台电脑上继续">
+            <h2
+              title={
+                'Проекты и сессии на других ваших компьютерах: вы можете работать непосредственно здесь, когда этот компьютер подключен к сети, и вы можете подключиться к этому компьютеру, чтобы продолжить работу в автономном режиме.'
+              }
+            >
               {foldToggle({
                 open: othersOpen,
-                label: '其他设备的会话',
+                label: 'Сессии на других устройствах',
                 icon: <Laptop />,
-                name: '其他设备',
+                name: 'Другие устройства',
                 members: elsewhere,
                 toggle: () =>
                   setPrefs((value) => ({ ...value, elsewhereOpen: !value.elsewhereOpen })),
               })}
-              <HelpLink article="devices" title="多台电脑怎么用" className="row-help" />
+              <HelpLink
+                article="devices"
+                title={'Как использовать несколько компьютеров'}
+                className="row-help"
+              />
             </h2>
             {othersOpen &&
               others.map(([id, device]) => {
@@ -452,7 +466,7 @@ export default function Sidebar({
                     <div className="list-heading">
                       {foldToggle({
                         open: open(id),
-                        label: `设备 · ${device.name}`,
+                        label: `Оборудование · ${device.name}`,
                         icon: open(id) ? <ChevronDown /> : <ChevronRight />,
                         name: device.name,
                         members: [
@@ -462,7 +476,7 @@ export default function Sidebar({
                         toggle: foldElsewhere(id),
                       })}
                       <span className={`device-state${device.online ? ' online' : ''}`}>
-                        {device.online ? '在线' : '离线'}
+                        {device.online ? 'В сети' : 'Не в сети'}
                       </span>
                     </div>
                     {open(id) &&
@@ -482,7 +496,7 @@ export default function Sidebar({
                             >
                               {foldToggle({
                                 open: open(key),
-                                label: `项目 · ${device.name} · ${name}`,
+                                label: `Проект · ${device.name}· ${name}`,
                                 icon: open(key) ? <FolderOpen /> : <Folder />,
                                 name,
                                 members,
@@ -490,7 +504,7 @@ export default function Sidebar({
                               })}
                               {projectMenu && (
                                 <IconButton
-                                  title={`项目操作 · ${device.name} · ${project.path}`}
+                                  title={`Эксплуатация проекта · ${device.name}· ${project.path}`}
                                   className="row-action"
                                   onClick={(event) => {
                                     const box = event.currentTarget.getBoundingClientRect();
@@ -502,7 +516,7 @@ export default function Sidebar({
                               )}
                               {createElsewhere && device.online && (
                                 <IconButton
-                                  title={`新建会话 · ${device.name} · ${project.path}`}
+                                  title={`Новая сессия · ${device.name}· ${project.path}`}
                                   className="row-action"
                                   disabled={!connected || busy || refreshing}
                                   onClick={() => createElsewhere(id, project.path)}
@@ -519,9 +533,9 @@ export default function Sidebar({
                       <div className="elsewhere-project">
                         {foldToggle({
                           open: open(plainKey),
-                          label: `普通会话 · ${device.name}`,
+                          label: `Обычный разговор · ${device.name}`,
                           icon: open(plainKey) ? <FolderOpen /> : <Folder />,
-                          name: '普通会话',
+                          name: 'Сессия без проекта',
                           members: device.plain,
                           toggle: foldElsewhere(plainKey),
                         })}
@@ -539,7 +553,7 @@ export default function Sidebar({
           groups.length === 0 &&
           plain.length === 0 &&
           pinned.length === 0 &&
-          othersCount === 0 && <p className="list-empty">没有匹配会话</p>}
+          othersCount === 0 && <p className="list-empty">{'Сессии не найдены'}</p>}
       </nav>
       {footer}
       {card && (
@@ -547,10 +561,10 @@ export default function Sidebar({
           <strong>{card.session.title}</strong>
           <span>
             <Folder />
-            {inProject(card.session) ? card.session.projectPath : '普通会话'}
+            {inProject(card.session) ? card.session.projectPath : 'Сессия без проекта'}
           </span>
           <small>
-            {activity(card.session)} · {new Date(card.session.updatedAt).toLocaleString('zh-CN')}
+            {activity(card.session)} · {new Date(card.session.updatedAt).toLocaleString('ru-RU')}
           </small>
         </div>
       )}

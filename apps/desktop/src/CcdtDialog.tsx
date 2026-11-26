@@ -25,36 +25,39 @@ export function CcdtDialog({
   const platform = window.desktop?.platform ?? '';
   const command = installCommand(platform, version);
   return (
-    <Modal title={installed ? '更新 ccdt' : '安装 ccdt'} onClose={close}>
+    <Modal title={installed ? 'Обновление ccdt' : 'Установить ccdt'} onClose={close}>
       <div className="dialog-form ccdt-dialog">
         <p>
           {installed
-            ? `这台电脑上的 ccdt 是 ${installed}，要与服务端同为 ${version} 才能连接。`
-            : '用 ccdt 打开需要先安装终端客户端 ccdt：在自己的终端里使用原版 Claude Code，与这里共用会话。'}
+            ? `ccdt на этом компьютере — ${installed}, и для подключения он должен совпадать с ${version} на сервере.`
+            : 'Чтобы открыть с помощью ccdt, вам необходимо сначала установить терминальный клиент ccdt: используйте исходный Claude Code в своем терминале и поделитесь сеансом здесь.'}
         </p>
         <p className="muted">
-          在{platform === 'win32' ? ' PowerShell ' : '终端'}里运行下面这行，装好后再选一次“在 ccdt
-          中打开”：
+          {'в'}
+          {platform === 'win32' ? ' PowerShell ' : 'терминал'}
+          {'Запустите в нем следующую строку, а затем после установки выберите «Открыть в ccdt»:'}
         </p>
         <div className="code-block">
           <pre>
             <code>{command}</code>
           </pre>
           <span className="code-actions">
-            <CopyButton text={command} label="复制命令" />
+            <CopyButton text={command} label={'команда копирования'} />
           </span>
         </div>
         <div className="dialog-actions">
           <button
             type="button"
             className="button secondary"
-            onClick={() => void window.desktop?.openExternal(`${project.url}#终端客户端-ccdt`)}
+            onClick={() =>
+              void window.desktop?.openExternal(`${project.url}#Терминальный клиент-ccdt`)
+            }
           >
             <ExternalLink />
-            安装说明
+            {'Инструкции по установке'}
           </button>
           <button type="button" className="button primary" onClick={close}>
-            知道了
+            {'понял'}
           </button>
         </div>
       </div>

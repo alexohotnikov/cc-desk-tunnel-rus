@@ -27,12 +27,18 @@ export async function resolvePosixShell(options = {}) {
     [process.env.SHELL, accountShell].find(supported) ??
     (process.platform === 'darwin' ? '/bin/zsh' : '/bin/bash');
   if (!supported(path))
-    throw new Error('本机执行需要绝对路径的 zsh 或 bash，请检查登录 shell 设置。');
+    throw new Error(
+      'Для собственного выполнения zsh или bash, для которого требуется абсолютный путь, проверьте настройки оболочки входа.',
+    );
   const resolved = await realpath(path).catch(() => {
-    throw new Error('找不到本机登录 shell，请检查 zsh 或 bash 的安装路径。');
+    throw new Error(
+      'Невозможно найти встроенную оболочку входа в систему. Проверьте путь установки zsh или bash.',
+    );
   });
   await access(resolved, constants.X_OK).catch(() => {
-    throw new Error('无法执行本机登录 shell，请检查 zsh 或 bash 的文件权限。');
+    throw new Error(
+      'Невозможно запустить встроенную оболочку входа в систему. Проверьте права доступа к файлам для zsh или bash.',
+    );
   });
   if (options.signal?.aborted) throw new Error('Tunnel cancelled');
   // Shell invocation names select their startup and execution semantics. Keep
@@ -98,14 +104,22 @@ export async function captureShellEnvironment(
       };
       const cancel = () => finish(new Error('Tunnel cancelled'));
       const timer = setTimeout(
-        () => finish(new Error('登录 shell 初始化超时，请检查 shell 启动脚本中的等待或交互命令。')),
+        () =>
+          finish(
+            new Error(
+              'Время инициализации оболочки входа в систему истекло. Проверьте сценарий запуска оболочки на предмет ожидания или интерактивных команд.',
+            ),
+          ),
         timeoutMs,
       );
       signal?.addEventListener('abort', cancel, { once: true });
       receive = (socket) => {
         socket.on('data', (chunk) => {
           bytes += chunk.length;
-          if (bytes > maxBytes) return finish(new Error('登录 shell 的环境变量超过大小限制。'));
+          if (bytes > maxBytes)
+            return finish(
+              new Error('Переменные среды оболочки входа превышают предельный размер.'),
+            );
           output.push(chunk);
         });
         socket.once('end', () => {
@@ -116,12 +130,17 @@ export async function captureShellEnvironment(
       for (const stream of [child.stdout, child.stderr])
         stream.on('data', (chunk) => {
           noise += chunk.length;
-          if (noise > maxBytes) finish(new Error('登录 shell 启动脚本的输出超过大小限制。'));
+          if (noise > maxBytes)
+            finish(
+              new Error(
+                'Выходные данные сценария запуска оболочки входа превышают предельный размер.',
+              ),
+            );
         });
       child.once('error', (error) =>
         finish(
           new Error(
-            `无法启动本机登录 shell（${error.code ?? '未知错误'}），请检查路径和执行权限。`,
+            `Невозможно запустить встроенную оболочку входа (${error.code ?? 'неизвестная ошибка'}), проверьте путь и разрешения на выполнение.`,
           ),
         ),
       );
@@ -130,7 +149,7 @@ export async function captureShellEnvironment(
         if (code !== 0)
           return finish(
             new Error(
-              `登录 shell 异常结束（${signal ? `信号 ${signal}` : `退出码 ${code}`}），没有返回有效环境，请检查 shell 文件和启动脚本。`,
+              `Оболочка входа завершилась аварийно (${signal ? `Сигнал ${signal}` : `Код выхода ${code}`}), и допустимая среда не была возвращена. Пожалуйста, проверьте файл оболочки и сценарий запуска.`,
             ),
           );
         complete();
@@ -152,7 +171,11 @@ export async function captureShellEnvironment(
           delete environment.ENV;
           finish(undefined, environment);
         } catch {
-          finish(new Error('登录 shell 没有返回有效环境，请检查 zsh 或 bash 启动脚本。'));
+          finish(
+            new Error(
+              'Оболочка входа не вернула допустимую среду, проверьте сценарий запуска zsh или bash.',
+            ),
+          );
         }
       }
     });

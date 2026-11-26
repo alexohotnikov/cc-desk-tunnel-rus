@@ -496,19 +496,19 @@ test('ccdt’s settings: its own waits, the service’s and Claude Code’s with
   assert.equal(shown(named('compaction.enabled')), '关闭');
   assert.equal(shown(named('compaction.minTokens')), '100K tokens');
   assert.equal(shown(named('web.enabled')), '开启');
-  assert.equal(shown(named('cli.autoCompactEnabled')), '默认（开启）');
-  assert.equal(shown(named('cli.fastMode')), '默认（关闭）');
-  assert.equal(shown(named('cli.toolSearch')), '默认（自动）');
+  assert.equal(shown(named('cli.autoCompactEnabled')), 'По умолчанию (вкл.)');
+  assert.equal(shown(named('cli.fastMode')), 'По умолчанию (выкл.)');
+  assert.equal(shown(named('cli.toolSearch')), 'По умолчанию (авто)');
   // A value set by hand that is not among the choices is still one of them.
   assert.equal(shown(named('cli.autoCompactWindow')), '250K tokens');
   assert.equal(shown(named('cli.fallbackModel')), 'sonnet');
   assert.equal(shown(named('cli.instructions')), '暂不支持');
   assert.deepEqual(choices(named('cli.autoCompactEnabled')), [
-    [null, '默认（开启）'],
+    [null, 'По умолчанию (вкл.)'],
     [true, '开启'],
     [false, '关闭'],
   ]);
-  assert.deepEqual(choices(named('cli.fastMode'))[0], [null, '默认（关闭）']);
+  assert.deepEqual(choices(named('cli.fastMode'))[0], [null, 'По умолчанию (выкл.)']);
   // What is written on the command line, in either language, and what will not do.
   assert.equal(parse(named('compaction.enabled'), 'on'), true);
   assert.equal(parse(named('cli.autoCompactEnabled'), '关闭'), false);
@@ -554,16 +554,16 @@ test('ccdt offers the shell Claude should prefer on Windows, Git Bash once the c
   const alone = shell({ ...here, shells: ['pwsh'] });
   assert.deepEqual(
     choices(alone).map(([, words]) => words),
-    ['不指定', 'PowerShell 7', 'Git Bash（未检测到）'],
+    ['Не указано', 'PowerShell 7', 'Git Bash（未检测到）'],
   );
   const asked = [];
   const quiet = { request: async (command) => (asked.push(command), { type: 'response' }) };
-  await assert.rejects(save(alone, 'bash', { service: quiet }), /安装 Git for Windows/);
+  await assert.rejects(save(alone, 'bash', { service: quiet }), /установите Git для Windows/);
   await save(alone, 'pwsh', { service: quiet });
   assert.deepEqual(asked, [{ type: 'device.shell', shell: 'pwsh' }]);
   const entry = shell(here);
   assert.equal(entry.group, '本机');
-  assert.equal(shown(entry), '不指定');
+  assert.equal(shown(entry), 'Не указано');
   assert.equal(shown(shell({ ...here, shell: 'bash' })), 'Git Bash');
   assert.deepEqual(
     choices(entry).map(([value]) => value),

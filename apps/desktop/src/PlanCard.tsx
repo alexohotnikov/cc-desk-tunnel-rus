@@ -22,9 +22,15 @@ export function feedbackOf(output?: string) {
 
 // The modes a plan approved may be carried out in, as Claude Code's own plan approval offers them.
 const choices: { mode: PlanMode; detail: string }[] = [
-  { mode: 'auto', detail: '由 Claude Code 判断风险，只在必要时询问' },
-  { mode: 'acceptEdits', detail: '文件编辑直接通过，执行命令仍先询问' },
-  { mode: 'default', detail: '编辑文件和执行命令前都先询问' },
+  {
+    mode: 'auto',
+    detail: 'Определите риск по Claude Code и спрашивайте только при необходимости.',
+  },
+  {
+    mode: 'acceptEdits',
+    detail: 'Редактирование файлов проходит напрямую, и команды по-прежнему задаются первыми.',
+  },
+  { mode: 'default', detail: 'Спрашивайте перед редактированием файлов и выполнением команд.' },
 ];
 
 export type PlanOutcome =
@@ -45,15 +51,15 @@ export type PlanDecide = {
 const outcomeText = (outcome: PlanOutcome) =>
   outcome.kind === 'approved'
     ? [
-        '已批准',
+        'Утверждено',
         ...(outcome.mode ? [modeNames[outcome.mode]] : []),
-        ...(outcome.edited ? ['已修改'] : []),
+        ...(outcome.edited ? ['Модифицированный'] : []),
       ].join(' · ')
     : outcome.kind === 'returned'
-      ? '已退回，继续规划'
+      ? 'Вернулся, продолжайте планировать'
       : outcome.kind === 'open'
-        ? '未处理'
-        : '等待批准';
+        ? 'Не обработано'
+        : 'Ожидание одобрения';
 
 // Claude's plan, read as a document: shown in part with the rest a click away, read whole in a window of its own,
 // copied as written. Until it is decided here it is carried out in a mode chosen, as written or as changed here, or
@@ -98,13 +104,13 @@ export default function PlanCard({
   return (
     <section
       className={`plan-card${outcome?.kind === 'returned' ? ' returned' : ''}`}
-      aria-label="Claude 的计划"
+      aria-label={'План для Claude'}
     >
       <header className="plan-heading">
         {decide ? (
           <span className="plan-title">
             <ListChecks />
-            <span>计划</span>
+            <span>{'план'}</span>
             {name && <small title={file}>{name}</small>}
           </span>
         ) : (
@@ -115,14 +121,14 @@ export default function PlanCard({
             onClick={() => setOpen((value) => !value)}
           >
             <ListChecks />
-            <span>计划</span>
+            <span>{'план'}</span>
             {name && <small title={file}>{name}</small>}
           </button>
         )}
         {outcome && <span className={`plan-outcome ${outcome.kind}`}>{outcomeText(outcome)}</span>}
         <span className="plan-tools">
-          <CopyButton text={editing ?? plan} label="复制计划" />
-          <IconButton title="全屏阅读" onClick={() => setReading(true)}>
+          <CopyButton text={editing ?? plan} label={'Копировать план'} />
+          <IconButton title={'Читать в полноэкранном режиме'} onClick={() => setReading(true)}>
             <Maximize2 />
           </IconButton>
         </span>
@@ -131,7 +137,7 @@ export default function PlanCard({
         (editing !== null ? (
           <textarea
             className="plan-editor"
-            aria-label="修改计划"
+            aria-label={'Изменить план'}
             value={editing}
             maxLength={PLAN_LIMIT}
             disabled={busy}
@@ -153,13 +159,16 @@ export default function PlanCard({
                 onClick={() => setWhole((value) => !value)}
               >
                 {whole ? <ChevronUp /> : <ChevronDown />}
-                {whole ? '收起' : '展开全文'}
+                {whole ? 'Свернуть' : 'Развернуть полный текст'}
               </button>
             )}
           </>
         ))}
       {open && outcome?.kind === 'returned' && outcome.feedback && (
-        <p className="plan-feedback">你的意见：{outcome.feedback}</p>
+        <p className="plan-feedback">
+          {'Ваше мнение:'}
+          {outcome.feedback}
+        </p>
       )}
       {decide && returning !== null && (
         <form
@@ -170,8 +179,10 @@ export default function PlanCard({
           }}
         >
           <textarea
-            aria-label="哪里要改"
-            placeholder="说说哪里要改，Claude 会按你的意见接着规划（可以不填）"
+            aria-label={'Где изменить'}
+            placeholder={
+              'Расскажите, что нужно изменить. Claude продолжит планирование в соответствии с вашим мнением (вам не обязательно его заполнять)'
+            }
             value={returning}
             maxLength={PLAN_LIMIT}
             disabled={busy}
@@ -185,19 +196,23 @@ export default function PlanCard({
               disabled={busy}
               onClick={() => setReturning(null)}
             >
-              取消
+              {'Отмена'}
             </button>
             <button type="submit" className="button primary" disabled={busy}>
               <Undo2 />
-              退回，继续规划
+              {'Вернитесь и продолжите планирование'}
             </button>
           </div>
         </form>
       )}
       {decide && returning === null && (
         <div className="plan-decide">
-          <div className="plan-modes" role="radiogroup" aria-label="执行时的审批模式">
-            <span className="plan-modes-label">执行时</span>
+          <div
+            className="plan-modes"
+            role="radiogroup"
+            aria-label={'Режим утверждения во время исполнения'}
+          >
+            <span className="plan-modes-label">{'При выполнении'}</span>
             {choices.map((choice) => (
               <button
                 type="button"
@@ -223,7 +238,7 @@ export default function PlanCard({
                   onClick={() => setReturning('')}
                 >
                   <Undo2 />
-                  继续规划
+                  {'Продолжить планирование'}
                 </button>
                 <button
                   type="button"
@@ -235,7 +250,7 @@ export default function PlanCard({
                   }}
                 >
                   <Pencil />
-                  修改计划
+                  {'Изменить план'}
                 </button>
                 <button
                   type="button"
@@ -244,7 +259,7 @@ export default function PlanCard({
                   onClick={() => decide.approve(mode)}
                 >
                   <Check />
-                  开始执行
+                  {'Начать выполнение'}
                 </button>
               </>
             ) : (
@@ -255,7 +270,7 @@ export default function PlanCard({
                   disabled={busy}
                   onClick={() => setEditing(null)}
                 >
-                  取消修改
+                  {'Отменить изменение'}
                 </button>
                 <button
                   type="button"
@@ -266,7 +281,7 @@ export default function PlanCard({
                   }
                 >
                   <Check />
-                  按修改后的计划执行
+                  {'Выполнить согласно пересмотренному плану'}
                 </button>
               </>
             )}
@@ -274,7 +289,7 @@ export default function PlanCard({
         </div>
       )}
       {reading && (
-        <Modal title={name ? `计划 · ${name}` : '计划'} onClose={() => setReading(false)}>
+        <Modal title={name ? `План · ${name}` : 'план'} onClose={() => setReading(false)}>
           <div className="plan-reader message-content">
             <Rich text={editing ?? plan} />
           </div>

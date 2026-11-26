@@ -89,7 +89,7 @@ const sorted = (entries: FileEntry[]) =>
   [...entries].sort(
     (a, b) =>
       Number(isDirectory(b)) - Number(isDirectory(a)) ||
-      a.name.localeCompare(b.name, 'zh-CN', { numeric: true, sensitivity: 'base' }),
+      a.name.localeCompare(b.name, 'ru-RU', { numeric: true, sensitivity: 'base' }),
   );
 function iconOf(name: string, directory = false, open = false) {
   if (directory) return open ? <FolderOpen /> : <Folder />;
@@ -357,7 +357,7 @@ export default function FilePanel({
     }
     const fromLabel = places.find((entry) => entry.id === from.place)?.label ?? '';
     run({
-      label: `${names.length === 1 ? names[0] : `${names.length} 项`}：${fromLabel} → ${to.place.label}`,
+      label: `${names.length === 1 ? names[0] : `${names.length} элементы`}：${fromLabel} → ${to.place.label}`,
       request: {
         from: { target: from.place, paths: from.paths },
         to: { target: to.place.id, dir: to.dir },
@@ -381,7 +381,7 @@ export default function FilePanel({
         },
         (error: Error) =>
           finish(
-            /已取消/.test(error.message)
+            /已取消|отмен/iu.test(error.message)
               ? { state: 'cancelled' }
               : {
                   state: 'failed',
@@ -397,7 +397,7 @@ export default function FilePanel({
   async function makeFolder(directory: string) {
     const name = await askFor<string | null>((resolve) => ({
       kind: 'name',
-      title: '新建文件夹',
+      title: 'Создать новую папку',
       value: '',
       resolve,
     }));
@@ -410,7 +410,7 @@ export default function FilePanel({
   async function renameEntry(path: string) {
     const name = await askFor<string | null>((resolve) => ({
       kind: 'name',
-      title: '重命名',
+      title: 'Переименовать',
       value: baseName(style, path),
       resolve,
     }));
@@ -422,11 +422,11 @@ export default function FilePanel({
   async function removeEntries(paths: string[]) {
     const yes = await askFor<boolean>((resolve) => ({
       kind: 'confirm',
-      title: '删除',
+      title: 'Удалить',
       text:
         paths.length === 1
-          ? `删除“${baseName(style, paths[0]!)}”？${place.kind === 'local' ? '' : '服务端和远程电脑上的文件删除后不能恢复。'}`
-          : `删除这 ${paths.length} 项？`,
+          ? `Удалить "${baseName(style, paths[0]!)}"? ${place.kind === 'local' ? '' : 'Файлы на сервере и удаленных компьютерах не могут быть восстановлены после удаления.'}`
+          : `Удалить этот элемент ${paths.length}?`,
       resolve,
     }));
     if (!yes) return;
@@ -470,23 +470,25 @@ export default function FilePanel({
       x: event.clientX,
       y: event.clientY,
       items: [
-        ...(directory ? [] : [{ label: '预览', icon: <Expand />, run: () => void show(path) }]),
+        ...(directory
+          ? []
+          : [{ label: 'Предварительный просмотр', icon: <Expand />, run: () => void show(path) }]),
         ...(local
           ? [
               {
-                label: '用编辑器打开',
+                label: 'Открыть в редакторе',
                 icon: <SquareArrowOutUpRight />,
                 run: () => void window.desktop!.actOnPath(directory ? 'open' : 'editor', path),
               },
               {
-                label: '在文件夹中显示',
+                label: 'показать в папке',
                 icon: <FolderSearch />,
                 run: () => void window.desktop!.actOnPath('reveal', path),
               },
             ]
-          : [{ label: '下载…', icon: <Download />, run: () => void download([path]) }]),
+          : [{ label: 'Скачать…', icon: <Download />, run: () => void download([path]) }]),
         {
-          label: '复制',
+          label: 'Копировать',
           icon: <Copy />,
           separated: true,
           run: () => setClipboard({ place: place.id, paths: [path] }),
@@ -494,22 +496,27 @@ export default function FilePanel({
         ...(clipboard && directory
           ? [
               {
-                label: '粘贴',
+                label: 'Вставить',
                 icon: <ClipboardPaste />,
                 run: () => void copy(clipboard, { place, dir: into }),
               },
             ]
           : []),
-        { label: '复制路径', icon: <Copy />, run: () => void copyText(path) },
+        { label: 'копировать путь', icon: <Copy />, run: () => void copyText(path) },
         {
-          label: '上传…',
+          label: 'Загрузить…',
           icon: <Upload />,
           separated: true,
           run: () => void upload(into),
         },
-        { label: '新建文件夹', icon: <FolderPlus />, run: () => void makeFolder(into) },
-        { label: '重命名', icon: <Pencil />, separated: true, run: () => void renameEntry(path) },
-        { label: '删除', icon: <Trash2 />, danger: true, run: () => void removeEntries([path]) },
+        { label: 'Создать новую папку', icon: <FolderPlus />, run: () => void makeFolder(into) },
+        {
+          label: 'Переименовать',
+          icon: <Pencil />,
+          separated: true,
+          run: () => void renameEntry(path),
+        },
+        { label: 'Удалить', icon: <Trash2 />, danger: true, run: () => void removeEntries([path]) },
       ],
     });
   }
@@ -522,15 +529,19 @@ export default function FilePanel({
         ...(clipboard
           ? [
               {
-                label: '粘贴',
+                label: 'Вставить',
                 icon: <ClipboardPaste />,
                 run: () => void copy(clipboard, { place, dir: directory }),
               },
             ]
           : []),
-        { label: '上传…', icon: <Upload />, run: () => void upload(directory) },
-        { label: '新建文件夹', icon: <FolderPlus />, run: () => void makeFolder(directory) },
-        { label: '刷新', icon: <RefreshCw />, run: refresh },
+        { label: 'Загрузить…', icon: <Upload />, run: () => void upload(directory) },
+        {
+          label: 'Создать новую папку',
+          icon: <FolderPlus />,
+          run: () => void makeFolder(directory),
+        },
+        { label: 'Обновить', icon: <RefreshCw />, run: refresh },
       ],
     });
   }
@@ -639,8 +650,8 @@ export default function FilePanel({
     <div className="file-tree-pane">
       <label className="file-filter">
         <input
-          placeholder="筛选已展开的文件…"
-          aria-label="筛选文件"
+          placeholder={'Фильтровать развернутые файлы…'}
+          aria-label={'Фильтровать файлы'}
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
         />
@@ -648,7 +659,8 @@ export default function FilePanel({
       {changes && changes.length > 0 && project && root && within(style, root, project) && (
         <details className="file-changes" open>
           <summary>
-            已更改的文件 <span>{changes.length}</span>
+            {'измененные файлы '}
+            <span>{changes.length}</span>
           </summary>
           <div>
             {changes.slice(0, 200).map((change) => {
@@ -690,9 +702,9 @@ export default function FilePanel({
         {rootFolder?.error ? (
           <p className="file-empty-note">{rootFolder.error}</p>
         ) : !rootFolder ? (
-          <p className="file-empty-note">正在读取…</p>
+          <p className="file-empty-note">{'Чтение…'}</p>
         ) : !data.length ? (
-          <p className="file-empty-note">这个文件夹是空的</p>
+          <p className="file-empty-note">{'Эта папка пуста'}</p>
         ) : (
           <Tree<Node>
             data={data}
@@ -738,9 +750,9 @@ export default function FilePanel({
       <table>
         <thead>
           <tr>
-            <th>名称</th>
-            <th>大小</th>
-            <th>修改时间</th>
+            <th>{'Название'}</th>
+            <th>{'размер'}</th>
+            <th>{'время модификации'}</th>
           </tr>
         </thead>
         <tbody>
@@ -774,10 +786,10 @@ export default function FilePanel({
   );
 
   const previewPane = preview ? (
-    <section className="file-preview" aria-label="文件预览">
+    <section className="file-preview" aria-label={'Предварительный просмотр файла'}>
       <header className="file-preview-head">
         {narrow && (
-          <IconButton title="返回目录" onClick={() => setPreview(null)}>
+          <IconButton title={'Вернуться к оглавлению'} onClick={() => setPreview(null)}>
             <ArrowLeft />
           </IconButton>
         )}
@@ -785,7 +797,7 @@ export default function FilePanel({
         <b title={preview.path}>{baseName(style, preview.path)}</b>
         <span className="file-meta">
           {preview.size ? formatSize(preview.size) : ''}
-          {changed.get(preview.path) ? ' · 已更改' : ''}
+          {changed.get(preview.path) ? ' · Изменено' : ''}
         </span>
         <span className="grow" />
         {preview.shown?.kind === 'markdown' && (
@@ -794,46 +806,50 @@ export default function FilePanel({
             className="file-source-toggle"
             onClick={() => setPreview({ ...preview, source: !preview.source })}
           >
-            {preview.source ? '排版' : '原文'}
+            {preview.source ? 'верстка' : 'Исходный текст'}
           </button>
         )}
         {place.kind === 'local' ? (
           <IconButton
-            title="用编辑器打开"
+            title={'Открыть в редакторе'}
             onClick={() => void window.desktop!.actOnPath('editor', preview.path)}
           >
             <SquareArrowOutUpRight />
           </IconButton>
         ) : (
-          <IconButton title="下载到本机…" onClick={() => void download([preview.path])}>
+          <IconButton
+            title={'Загрузить на локальный компьютер…'}
+            onClick={() => void download([preview.path])}
+          >
             <Download />
           </IconButton>
         )}
         {preview.shown && preview.shown.kind !== 'binary' && (
-          <IconButton title="全屏阅读" onClick={() => setReading(true)}>
+          <IconButton title={'Читать в полноэкранном режиме'} onClick={() => setReading(true)}>
             <Maximize2 />
           </IconButton>
         )}
       </header>
       {preview.truncated && preview.shown?.kind !== 'image' && (
-        <p className="file-truncated">文件较大，只显示开头的部分。</p>
+        <p className="file-truncated">{'Файл большой, показано только начало.'}</p>
       )}
       <div className="file-preview-body">{previewBody(preview)}</div>
     </section>
   ) : layout !== 'narrow' ? (
-    <section className="file-preview empty" aria-label="文件预览">
+    <section className="file-preview empty" aria-label={'Предварительный просмотр файла'}>
       <FolderOpen />
-      <span>选择文件预览</span>
+      <span>{'Выберите предварительный просмотр файла'}</span>
     </section>
   ) : null;
 
   function previewBody(shown: NonNullable<typeof preview>): ReactNode {
     if (shown.error) return <p className="file-empty-note">{shown.error}</p>;
-    if (!shown.shown) return <p className="file-empty-note">正在读取…</p>;
+    if (!shown.shown) return <p className="file-empty-note">{'Чтение…'}</p>;
     const content = shown.shown;
     if (content.kind === 'image')
       return <img className="file-image" src={content.url} alt={baseName(style, shown.path)} />;
-    if (content.kind === 'binary') return <p className="file-empty-note">无法预览</p>;
+    if (content.kind === 'binary')
+      return <p className="file-empty-note">{'Невозможно просмотреть'}</p>;
     if (content.kind === 'markdown' && !shown.source)
       return (
         <div className="file-markdown message-content">
@@ -850,7 +866,11 @@ export default function FilePanel({
           </div>
         ))}
         {lines.length > SHOWN_LINES && (
-          <div className="file-more">还有 {lines.length - SHOWN_LINES} 行未显示</div>
+          <div className="file-more">
+            {'Также '}
+            {lines.length - SHOWN_LINES}
+            {' строка не показана'}
+          </div>
         )}
       </pre>
     );
@@ -863,7 +883,7 @@ export default function FilePanel({
         {place.label}
       </span>
     ) : !narrow ? (
-      <div className="file-places" role="tablist" aria-label="位置">
+      <div className="file-places" role="tablist" aria-label={'местоположение'}>
         {places.map((entry) => (
           <button
             type="button"
@@ -882,7 +902,7 @@ export default function FilePanel({
       <label className="file-place-select">
         {placeIcon(place)}
         <select
-          aria-label="位置"
+          aria-label={'местоположение'}
           value={place.id}
           onChange={(event) => setPlaceId(event.target.value)}
         >
@@ -900,38 +920,38 @@ export default function FilePanel({
       <header className="file-panel-head">
         {placesBar}
         <span className="grow" />
-        <HelpLink article="files" title="文件面板怎么用" />
+        <HelpLink article="files" title={'Как пользоваться файловой панелью'} />
         <IconButton
-          title="上传文件…"
+          title={'Загрузить файлы…'}
           disabled={!root}
           onClick={() => root && void upload(current ?? root)}
         >
           <Upload />
         </IconButton>
         <IconButton
-          title="新建文件夹"
+          title={'Создать новую папку'}
           disabled={!root}
           onClick={() => root && void makeFolder(current ?? root)}
         >
           <FolderPlus />
         </IconButton>
-        <IconButton title="刷新" onClick={refresh}>
+        <IconButton title={'Обновить'} onClick={refresh}>
           <RefreshCw />
         </IconButton>
         <IconButton
-          title={layout === 'page' ? '收回侧栏' : '展开为整页'}
+          title={layout === 'page' ? 'Убрать боковую панель' : 'Развернуть на всю страницу'}
           onClick={() => setPage(layout !== 'page')}
         >
           {layout === 'page' ? <Minimize2 /> : <Maximize2 />}
         </IconButton>
-        <IconButton title="关闭文件面板" onClick={close}>
+        <IconButton title={'Закрыть панель файлов'} onClick={close}>
           <X />
         </IconButton>
       </header>
       {root && (
-        <nav className="file-crumbs" aria-label="当前位置">
+        <nav className="file-crumbs" aria-label={'Текущее местоположение'}>
           <IconButton
-            title="上一级"
+            title={'Предыдущий уровень'}
             disabled={parentOf(style, root) === root}
             onClick={() => void go(parentOf(style, root))}
           >
@@ -955,11 +975,15 @@ export default function FilePanel({
       {unprotected && (
         <div className="file-notice" role="note">
           <ShieldAlert />
-          <span title="内核不支持 Landlock：登录凭据、setup token 等可被读取和修改">
-            敏感文件未受保护
+          <span
+            title={
+              'Ядро не поддерживает Landlock: учетные данные для входа, токен настройки и т. д. можно прочитать и изменить.'
+            }
+          >
+            {'Конфиденциальные файлы не защищены'}
           </span>
           <IconButton
-            title="不再提示"
+            title={'Больше не предлагать'}
             onClick={() => {
               localStorage.setItem(`files-notice:${noticeKey}`, 'closed');
               setNoticeClosed(true);
@@ -972,7 +996,7 @@ export default function FilePanel({
       {message && (
         <div className="file-message" role="alert">
           <span>{message}</span>
-          <IconButton title="关闭" onClick={() => setMessage(null)}>
+          <IconButton title={'Закрыть'} onClick={() => setMessage(null)}>
             <X />
           </IconButton>
         </div>
@@ -981,9 +1005,13 @@ export default function FilePanel({
         {outdated ? (
           <div className="file-preview empty file-outdated" role="note">
             <ServerOff />
-            <b>服务端镜像较旧</b>
-            <span title="缺少 sftp-server；在服务器上用 deploy/manage.sh 升级">
-              升级镜像后可浏览
+            <b>{'Образ сервера более старый'}</b>
+            <span
+              title={
+                'sftp-сервер отсутствует; используйте Deploy/manage.sh для обновления на сервере'
+              }
+            >
+              {'Доступно для просмотра после обновления изображения'}
             </span>
           </div>
         ) : previewing ? (
@@ -997,7 +1025,7 @@ export default function FilePanel({
         )}
       </div>
       {transfers.length > 0 && (
-        <ul className="file-transfers" aria-label="传输">
+        <ul className="file-transfers" aria-label={'передача'}>
           {transfers.map((transfer) => (
             <li key={transfer.id} className={`transfer-${transfer.state}`}>
               {transfer.request.to.target === 'local' ? <Download /> : <Upload />}
@@ -1019,12 +1047,12 @@ export default function FilePanel({
                 {transfer.state === 'running'
                   ? transfer.total
                     ? `${formatSize(transfer.done)} / ${formatSize(transfer.total)}`
-                    : '准备中'
+                    : 'В стадии подготовки'
                   : transfer.state === 'done'
-                    ? '完成'
+                    ? 'Завершить'
                     : transfer.state === 'cancelled'
-                      ? '已取消'
-                      : '失败'}
+                      ? 'Отменено'
+                      : 'Ошибка'}
               </span>
               {transfer.state === 'running' ? (
                 <button
@@ -1032,7 +1060,7 @@ export default function FilePanel({
                   className="link-button"
                   onClick={() => void api().cancel(transfer.id)}
                 >
-                  取消
+                  {'Отмена'}
                 </button>
               ) : transfer.state === 'failed' ? (
                 <>
@@ -1047,10 +1075,10 @@ export default function FilePanel({
                       });
                     }}
                   >
-                    续传
+                    {'Резюме'}
                   </button>
                   <IconButton
-                    title="移除"
+                    title={'Убрать'}
                     onClick={() =>
                       setTransfers((all) => all.filter((entry) => entry.id !== transfer.id))
                     }
@@ -1063,7 +1091,7 @@ export default function FilePanel({
           ))}
         </ul>
       )}
-      {menu && <Menu label="文件" {...menu} onClose={() => setMenu(null)} />}
+      {menu && <Menu label={'Файл'} {...menu} onClose={() => setMenu(null)} />}
       {reading && preview?.shown && preview.shown.kind !== 'binary' && (
         <Modal title={baseName(style, preview.path)} onClose={() => setReading(false)}>
           <div className="file-reader">{previewBody(preview)}</div>
@@ -1075,38 +1103,41 @@ export default function FilePanel({
           <p className="delete-question">{ask.text}</p>
           <div className="dialog-actions">
             <button type="button" className="button secondary" onClick={() => ask.resolve(false)}>
-              取消
+              {'Отмена'}
             </button>
             <button type="button" className="button danger" onClick={() => ask.resolve(true)}>
-              删除
+              {'Удалить'}
             </button>
           </div>
         </Modal>
       )}
       {ask?.kind === 'conflict' && (
-        <Modal title="目标位置已有同名项" onClose={() => ask.resolve(null)}>
+        <Modal
+          title={'В целевом местоположении уже есть элемент с таким именем.'}
+          onClose={() => ask.resolve(null)}
+        >
           <p className="delete-question">
             {ask.names.length === 1
               ? `“${ask.names[0]}”`
-              : `${ask.names.slice(0, 3).join('、')} 等 ${ask.names.length} 项`}
-            已存在
+              : `${ask.names.slice(0, 3).join('、')} и другие предметы ${ask.names.length}`}
+            {'Уже существует'}
           </p>
           <div className="dialog-actions">
             <button type="button" className="button secondary" onClick={() => ask.resolve(null)}>
-              取消
+              {'Отмена'}
             </button>
             <button type="button" className="button secondary" onClick={() => ask.resolve('skip')}>
-              跳过
+              {'пропустить'}
             </button>
             <button
               type="button"
               className="button secondary"
               onClick={() => ask.resolve('resume')}
             >
-              续传
+              {'Резюме'}
             </button>
             <button type="button" className="button primary" onClick={() => ask.resolve('replace')}>
-              替换
+              {'заменить'}
             </button>
           </div>
         </Modal>
@@ -1128,7 +1159,7 @@ function NameDialog({ ask }: { ask: Extract<Ask, { kind: 'name' }> }) {
         }}
       >
         <label>
-          名称
+          {'Название'}
           <input
             autoFocus
             value={value}
@@ -1141,10 +1172,10 @@ function NameDialog({ ask }: { ask: Extract<Ask, { kind: 'name' }> }) {
         </label>
         <div className="dialog-actions">
           <button type="button" className="button secondary" onClick={() => ask.resolve(null)}>
-            取消
+            {'Отмена'}
           </button>
           <button type="submit" className="button primary" disabled={!valid}>
-            确定
+            {'ОК'}
           </button>
         </div>
       </form>

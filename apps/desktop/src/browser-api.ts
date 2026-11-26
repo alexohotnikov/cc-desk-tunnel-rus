@@ -30,12 +30,12 @@ async function request(name: string, body?: unknown) {
       const message =
         value && typeof value === 'object' && 'error' in value
           ? String(value.error)
-          : '请求失败，请重试。';
+          : 'Запрос не выполнен, попробуйте еще раз.';
       throw new Error(message);
     }
     return value;
   } catch (error) {
-    if (controller.signal.aborted) throw new Error('连接超时，请重试。');
+    if (controller.signal.aborted) throw new Error('Время соединения истекло, попробуйте еще раз.');
     throw error;
   } finally {
     clearTimeout(timer);

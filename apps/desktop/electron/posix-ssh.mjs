@@ -53,14 +53,17 @@ export async function startPosixSsh(connectionId, options, signal, onFailure, re
     // The worker gives the login shell `readyMs` to report its environment and says so itself; this is for a
     // worker that says nothing at all, with time left for the keys and the rest of its start.
     const timer = setTimeout(
-      () => fail('本机执行服务初始化超时，请检查登录 shell 启动脚本。'),
+      () =>
+        fail(
+          'Время инициализации собственной службы выполнения истекло, проверьте сценарий запуска оболочки входа.',
+        ),
       readyMs + 5000,
     );
     signal.addEventListener('abort', cancel, { once: true });
-    worker.once('error', () => fail('无法启动本机 SSH 执行服务。'));
+    worker.once('error', () => fail('Невозможно запустить собственную службу выполнения SSH.'));
     worker.once('exit', (code, signal) =>
       fail(
-        `本机 SSH 执行服务已停止（${signal ? `信号 ${signal}` : `退出码 ${code}`}），请重新连接。`,
+        `Локальная служба выполнения SSH остановлена (${signal ? `Сигнал ${signal}` : `Код выхода ${code}`}), подключитесь повторно.`,
       ),
     );
     worker.on('message', (message) => {
@@ -86,7 +89,7 @@ export async function startPosixSsh(connectionId, options, signal, onFailure, re
         keepaliveInterval: options.keepaliveInterval,
       },
       (error) => {
-        if (error) fail('无法初始化本机 SSH 执行服务。');
+        if (error) fail('Невозможно инициализировать собственную службу выполнения SSH.');
       },
     );
   });

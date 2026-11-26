@@ -113,7 +113,7 @@ app.on('activate', showWindow);
 // Window preferences and the optional saved sign-in live in the user's profile, outside the install directory.
 // A connection's files are in its directory (see connections.cjs).
 const own = () => {
-  if (!connectionId) throw new Error('还没有登录服务。');
+  if (!connectionId) throw new Error('Сначала подключись к серверу.');
   return connections.directory(base, connectionId);
 };
 const settingsPath = () => path.join(own(), 'settings.json');
@@ -166,7 +166,7 @@ function handle(channel, listener) {
 handle('project:choose', async (event) => {
   const window = BrowserWindow.fromWebContents(event.sender);
   const result = await dialog.showOpenDialog(window, {
-    title: '添加项目',
+    title: 'Добавить проект',
     properties: ['openDirectory'],
   });
   return result.canceled ? null : (result.filePaths[0] ?? null);
@@ -186,7 +186,7 @@ handle('folders:exist', (_event, folders) =>
 // Files the user wants to mention in a message: only their paths go to the page.
 handle('files:choose', async (event) => {
   const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
-    title: '添加文件',
+    title: 'Добавить файл',
     properties: ['openFile', 'multiSelections'],
   });
   return result.canceled ? [] : result.filePaths;
@@ -204,7 +204,7 @@ const pictureTypes = {
 handle('image:save', async (_event, type, bytes) => {
   const extension = pictureTypes[String(type)];
   if (!extension || !(bytes instanceof Uint8Array) || !bytes.length || bytes.length > 20 << 20)
-    throw new Error('只能粘贴不超过 20 MB 的图片。');
+    throw new Error('Вставлять можно только изображения размером до 20 МБ.');
   await mkdir(pastedDirectory(), { recursive: true });
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
   const target = path.join(pastedDirectory(), `${stamp}-${randomUUID().slice(0, 6)}.${extension}`);
@@ -221,7 +221,7 @@ async function clearPastedPictures() {
 // Writes text the page produced (an exported session) where the user chooses.
 handle('file:save', async (event, name, text) => {
   const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), {
-    title: '导出',
+    title: 'Экспорт',
     defaultPath: path.join(app.getPath('downloads'), path.basename(String(name))),
     filters: [{ name: 'Markdown', extensions: ['md'] }],
   });
@@ -231,7 +231,7 @@ handle('file:save', async (event, name, text) => {
 });
 handle('folder:open', async (_event, directory) => {
   const target = path.resolve(String(directory));
-  if (!(await stat(target)).isDirectory()) throw new Error('不是文件夹。');
+  if (!(await stat(target)).isDirectory()) throw new Error('Не папка.');
   const failure = await shell.openPath(target);
   if (failure) throw new Error(failure);
 });
@@ -260,7 +260,8 @@ async function panel() {
       bridge: current,
       files: createFiles({
         open: () => {
-          if (!current || bridge !== current) throw new Error('还没有连上服务。');
+          if (!current || bridge !== current)
+            throw new Error('Соединение с сервером ещё не установлено.');
           return current.openFiles();
         },
       }),
@@ -283,7 +284,7 @@ handle('panel:home', async (_event, target) => (await panel()).home(text(target)
 // Where to save what is downloaded from the panel.
 handle('panel:choose-folder', async (event) => {
   const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
-    title: '选择保存位置',
+    title: 'Выбрать место сохранения',
     properties: ['openDirectory', 'createDirectory'],
   });
   return result.canceled ? null : (result.filePaths[0] ?? null);
@@ -408,10 +409,11 @@ handle('path:act', async (event, action, target, options) => {
   const position = [line, column].map((value) =>
     Number.isInteger(value) && value > 0 ? value : undefined,
   );
-  if (kind === 'missing') return '本机找不到这个路径，它可能在服务端或另一台电脑上。';
+  if (kind === 'missing')
+    return 'Эта машина не может найти этот путь, возможно, он находится на сервере или другом компьютере.';
   const open = async () => {
     const failure = await shell.openPath(file);
-    return failure ? `没能打开：${failure}` : '';
+    return failure ? `Не удалось открыть: ${failure}.` : '';
   };
   const edit = async (chosen) => {
     await shell.openExternal(fileLinks.editorUrl(chosen.scheme, file, ...position));
@@ -422,7 +424,7 @@ handle('path:act', async (event, action, target, options) => {
     if (kind === 'file' && position[0] && first) return edit(first);
     if (!runs) return open();
     shell.showItemInFolder(file);
-    return '它会运行程序，没有直接打开，已在文件夹中显示。';
+    return 'Он запустит программу, не открывая ее напрямую, уже показанную в папке.';
   }
   if (action === 'reveal') {
     shell.showItemInFolder(file);
@@ -436,29 +438,29 @@ handle('path:act', async (event, action, target, options) => {
     return edit(chosen);
   }
   if (action === 'content') {
-    if (size > 1024 * 1024) return '文件超过 1 MB，没有复制。';
+    if (size > 1024 * 1024) return 'Размер файла превышает 1 МБ и не копируется.';
     const bytes = await readFile(file);
-    if (bytes.includes(0)) return '这不是文本文件，没有复制。';
+    if (bytes.includes(0)) return 'Это не текстовый файл и он не копируется.';
     clipboard.writeText(bytes.toString('utf8'));
-    return '已复制文件内容';
+    return 'Содержимое файла скопировано';
   }
   if (action === 'save') {
     const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), {
-      title: '另存为',
+      title: 'Сохранить как',
       defaultPath: path.join(app.getPath('downloads'), path.basename(file)),
     });
     if (result.canceled || !result.filePath) return '';
     await copyFile(file, result.filePath);
-    return '已另存';
+    return 'Файл сохранён';
   }
   if (runs) throw new Error('Refused to run');
   if (action === 'default') return open();
   if (action === 'with' && process.platform === 'darwin') {
     const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
-      title: `选择打开“${path.basename(file)}”的应用`,
+      title: `Выберите приложение, чтобы открыть «${path.basename(file)}».`,
       defaultPath: '/Applications',
       properties: ['openFile'],
-      filters: [{ name: '应用程序', extensions: ['app'] }],
+      filters: [{ name: 'Приложения', extensions: ['app'] }],
     });
     if (result.canceled || !result.filePaths.length) return '';
     await promisify(execFile)('/usr/bin/open', ['-a', result.filePaths[0], file]);
@@ -507,7 +509,7 @@ handle('workspace:choose', async (event, reset) => {
   let chosen = defaultRoot();
   if (reset !== true) {
     const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
-      title: '普通会话的文件夹',
+      title: 'Папка для сессий без проекта',
       properties: ['openDirectory', 'createDirectory'],
     });
     if (result.canceled || !result.filePaths[0]) return workspaceRoots();
@@ -778,7 +780,7 @@ handle('launcher:start', async (event, form) => {
     return {};
   }
   const token = String(form?.token ?? '').trim() || (found ? await savedToken(found.id) : '');
-  if (!token) return { error: '请输入服务凭据。' };
+  if (!token) return { error: 'Введи токен доступа к серверу.' };
   if (mainWindow) return {};
   let id = found?.id;
   if (!id) id = connections.create(base, login);
@@ -795,7 +797,10 @@ handle('launcher:start', async (event, form) => {
   });
   window.webContents.on('render-process-gone', () => {
     if (!entered && mainWindow === window)
-      endAttempt({ status: 'disconnected', error: '连接窗口意外退出，请再试一次。' });
+      endAttempt({
+        status: 'disconnected',
+        error: 'Окно подключения неожиданно закрылось, попробуйте еще раз.',
+      });
   });
   return {};
 });
@@ -1065,7 +1070,7 @@ handle('accounts:list', listed);
 // Opened from the settings or the tray: signs in with its remembered token, if it has one.
 handle('accounts:open', (_event, id) => {
   if (!connections.list(base).some((entry) => entry.id === id))
-    throw new Error('这个连接已不存在。');
+    throw new Error('Это подключение больше не существует.');
   launch(id);
 });
 handle('accounts:rename', (_event, id, name) => {
@@ -1075,7 +1080,7 @@ handle('accounts:rename', (_event, id, name) => {
 });
 // Forgetting a service forgets its connection with what it kept here: see `remove` in connections.cjs.
 handle('accounts:forget', (_event, id) => {
-  if (id === connectionId) throw new Error('不能删除正在使用的连接。');
+  if (id === connectionId) throw new Error('Используемое соединение не может быть удалено.');
   connections.remove(base, String(id));
   takeShared();
   return listed();
@@ -1130,12 +1135,18 @@ handle('notify:show', (event, notice) => {
 let upgrading = null;
 handle('update:cancel', () => upgrading?.abort());
 handle('update:install', async (event, version) => {
-  if (!app.isPackaged) throw new Error('源码运行不支持自升级；请重新打包安装。');
+  if (!app.isPackaged)
+    throw new Error(
+      'Работа исходного кода не поддерживает самостоятельное обновление; пожалуйста, перепакуйте и установите.',
+    );
   // Only the Windows installer can be run over an installation. Elsewhere the user installs a new package.
   if (process.platform !== 'win32')
-    throw new Error('这个系统上的客户端不能在应用内升级，请到发布页下载新版本。');
-  if (upgrading) throw new Error('客户端已经在升级了。');
-  if (version === undefined && !lastBridge) throw new Error('请先连接服务。');
+    throw new Error(
+      'Клиент в этой системе не может быть обновлен внутри приложения. Пожалуйста, перейдите на страницу релизов, чтобы загрузить новую версию.',
+    );
+  if (upgrading) throw new Error('Клиент уже обновляется.');
+  if (version === undefined && !lastBridge)
+    throw new Error('Пожалуйста, сначала подключитесь к услуге.');
   const directory = await mkdtemp(path.join(tmpdir(), 'cc-desk-tunnel-update-'));
   const controller = (upgrading = new AbortController());
   const source = version === undefined ? 'service' : 'github';
@@ -1178,7 +1189,8 @@ handle('update:install', async (event, version) => {
       others().some((entry) => connections.running(base, entry.id));
       waited += 250
     ) {
-      if (waited >= 15000) throw new Error('其他连接的窗口没有退出，请先退出它们再升级。');
+      if (waited >= 15000)
+        throw new Error('Другие подключенные окна не закрываются. Перед обновлением закройте их.');
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
     tell({ phase: 'installing' });
@@ -1196,8 +1208,8 @@ handle('update:install', async (event, version) => {
   // The installer works for a while with no window of its own: the system's notification says what goes on.
   if (Notification.isSupported())
     new Notification({
-      title: '正在升级 CC Desk Tunnel',
-      body: '安装完成后会自动重新打开。',
+      title: 'Обновление CC Desk Tunnel',
+      body: 'Приложение откроется автоматически после установки.',
       icon: path.join(__dirname, 'icon.png'),
     }).show();
   app.quit();
@@ -1287,17 +1299,17 @@ function createWindow(partition, { width, height, shown }) {
   window.webContents.on('context-menu', (_event, params) => {
     if (!params.isEditable) {
       if (params.selectionText)
-        Menu.buildFromTemplate([{ role: 'copy', label: '复制' }]).popup({ window });
+        Menu.buildFromTemplate([{ role: 'copy', label: 'Копировать' }]).popup({ window });
       return;
     }
     Menu.buildFromTemplate([
-      { role: 'undo', label: '撤销', enabled: params.editFlags.canUndo },
-      { role: 'redo', label: '重做', enabled: params.editFlags.canRedo },
+      { role: 'undo', label: 'Отменить действие', enabled: params.editFlags.canUndo },
+      { role: 'redo', label: 'Повторить действие', enabled: params.editFlags.canRedo },
       { type: 'separator' },
-      { role: 'cut', label: '剪切', enabled: params.editFlags.canCut },
-      { role: 'copy', label: '复制', enabled: params.editFlags.canCopy },
-      { role: 'paste', label: '粘贴', enabled: params.editFlags.canPaste },
-      { role: 'selectAll', label: '全选' },
+      { role: 'cut', label: 'Вырезать', enabled: params.editFlags.canCut },
+      { role: 'copy', label: 'Копировать', enabled: params.editFlags.canCopy },
+      { role: 'paste', label: 'Вставить', enabled: params.editFlags.canPaste },
+      { role: 'selectAll', label: 'Выделить всё' },
     ]).popup({ window });
   });
   window.webContents.on('will-navigate', (event) => event.preventDefault());
@@ -1341,10 +1353,10 @@ function attend(window) {
     tray.setContextMenu(
       Menu.buildFromTemplate([
         // Each connection's icon is its own window's: it neither opens nor quits the others.
-        { label: '显示窗口', click: showWindow },
-        { label: '新的登录窗口', click: () => launch(null) },
+        { label: 'Показать окно', click: showWindow },
+        { label: 'Новое окно подключения', click: () => launch(null) },
         {
-          label: '关闭窗口时留在后台',
+          label: 'Работать в фоне после закрытия окна',
           type: 'checkbox',
           checked: closeToTray(),
           click: (item) => {
@@ -1353,7 +1365,7 @@ function attend(window) {
           },
         },
         { type: 'separator' },
-        { label: '退出', click: () => app.quit() },
+        { label: 'Выйти', click: () => app.quit() },
       ]),
     );
   tray.on('click', showWindow);
@@ -1376,8 +1388,9 @@ function attend(window) {
       // Balloons are a thing of the Windows tray.
       if (process.platform === 'win32')
         tray.displayBalloon({
-          title: 'CC Desk Tunnel 仍在后台运行',
-          content: '点击托盘图标恢复窗口；右键图标选择“退出”才会结束连接。',
+          title: 'CC Desk Tunnel работает в фоне',
+          content:
+            'Нажми значок в строке меню, чтобы открыть окно. Для завершения подключения выбери «Выйти» в меню значка.',
         });
     }
   });
@@ -1418,35 +1431,35 @@ app.whenReady().then(async () => {
   // what is in it: without these entries they do nothing. The page's own menus stay in its title bar.
   const development = app.isPackaged
     ? []
-    : [{ label: '开发', submenu: [{ role: 'reload' }, { role: 'toggleDevTools' }] }];
+    : [{ label: 'Разработка', submenu: [{ role: 'reload' }, { role: 'toggleDevTools' }] }];
   Menu.setApplicationMenu(
     process.platform === 'darwin'
       ? Menu.buildFromTemplate([
           {
             label: app.name,
             submenu: [
-              { role: 'about', label: '关于 CC Desk Tunnel' },
+              { role: 'about', label: 'О CC Desk Tunnel' },
               { type: 'separator' },
-              { role: 'hide', label: '隐藏 CC Desk Tunnel' },
-              { role: 'hideOthers', label: '隐藏其他' },
-              { role: 'unhide', label: '全部显示' },
+              { role: 'hide', label: 'Скрыть CC Desk Tunnel' },
+              { role: 'hideOthers', label: 'Скрыть остальные' },
+              { role: 'unhide', label: 'Показать все' },
               { type: 'separator' },
-              { role: 'quit', label: '退出 CC Desk Tunnel' },
+              { role: 'quit', label: 'Выйти из CC Desk Tunnel' },
             ],
           },
           {
-            label: '编辑',
+            label: 'Правка',
             submenu: [
-              { role: 'undo', label: '撤销' },
-              { role: 'redo', label: '重做' },
+              { role: 'undo', label: 'Отменить действие' },
+              { role: 'redo', label: 'Повторить действие' },
               { type: 'separator' },
-              { role: 'cut', label: '剪切' },
-              { role: 'copy', label: '复制' },
-              { role: 'paste', label: '粘贴' },
-              { role: 'selectAll', label: '全选' },
+              { role: 'cut', label: 'Вырезать' },
+              { role: 'copy', label: 'Копировать' },
+              { role: 'paste', label: 'Вставить' },
+              { role: 'selectAll', label: 'Выделить всё' },
             ],
           },
-          { role: 'windowMenu', label: '窗口' },
+          { role: 'windowMenu', label: 'Окно' },
           ...development,
         ])
       : development.length

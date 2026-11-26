@@ -6,7 +6,7 @@ import './help-link.css';
 // that explains it.
 export default function HelpLink({
   article,
-  title = '说明',
+  title = 'Описание',
   className = '',
 }: {
   article: string;

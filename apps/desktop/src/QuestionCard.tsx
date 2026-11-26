@@ -54,7 +54,7 @@ export default function QuestionCard({
   return (
     <form
       className="question-card"
-      aria-label="Claude 的提问"
+      aria-label={'Вопрос от Claude'}
       onSubmit={(event) => {
         event.preventDefault();
         if (complete) answer(answers);
@@ -65,7 +65,7 @@ export default function QuestionCard({
           <legend>
             {header && <span className="question-header">{header}</span>}
             {question}
-            {multiSelect && <small>可多选</small>}
+            {multiSelect && <small>{'Возможен множественный выбор'}</small>}
           </legend>
           {options.map(({ label, description }) => {
             const picked = chosen[question]?.includes(label) ?? false;
@@ -104,8 +104,8 @@ export default function QuestionCard({
             );
           })}
           <input
-            aria-label={`其他回答：${question}`}
-            placeholder="其他（自己写）"
+            aria-label={`Другие ответы: ${question}`}
+            placeholder={'Другие (напишите сами)'}
             maxLength={2000}
             value={other[question] ?? ''}
             onChange={(event) => {
@@ -119,11 +119,11 @@ export default function QuestionCard({
       <div className="approval-actions">
         <button type="button" className="button secondary" disabled={busy} onClick={skip}>
           <X />
-          不回答
+          {'Нет ответа'}
         </button>
         <button type="submit" className="button primary" disabled={busy || !complete}>
           <Check />
-          提交回答
+          {'Отправить ответ'}
         </button>
       </div>
     </form>

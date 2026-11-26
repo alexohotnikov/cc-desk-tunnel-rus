@@ -31,7 +31,7 @@ export default function SettingsPanel({ client }: { client: ProxyClient }) {
       setValues(reply.values);
       setTyped({});
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : '保存失败。');
+      setFailure(error instanceof Error ? error.message : 'Сохранить не удалось.');
     } finally {
       setSaving(false);
     }
@@ -63,8 +63,8 @@ export default function SettingsPanel({ client }: { client: ProxyClient }) {
     const options: [string, string][] =
       field.kind === 'toggle'
         ? [
-            ['true', '开启'],
-            ['false', '关闭'],
+            ['true', 'Включено'],
+            ['false', 'Выключено'],
           ]
         : field.options;
     return (
@@ -93,8 +93,10 @@ export default function SettingsPanel({ client }: { client: ProxyClient }) {
   }
   return (
     <Page
-      title="CLI 设置"
-      intro="服务器上 Claude Code 自己的设置，所有会话和 ccdt 共用，从下一次运行起生效。“默认”即不写入，由 CLI 决定。"
+      title={'Настройки CLI'}
+      intro={
+        'Собственные настройки Claude Code на сервере являются общими для всех сессий и ccdt и вступают в силу при следующем запуске. «По умолчанию» означает отсутствие записи, что определяется CLI.'
+      }
     >
       {failure && (
         <p className="error-text" role="alert">

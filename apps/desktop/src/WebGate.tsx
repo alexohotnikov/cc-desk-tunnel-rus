@@ -23,8 +23,9 @@ export function CertificateWarning() {
   return (
     <p ref={ref} className="web-trust-warning" role="note">
       <ShieldAlert aria-hidden="true" />
-      当前服务使用自签名证书，请确认访问地址可信。建议在桌面端“设置 →
-      浏览器访问”导入正规证书，或由反向代理提供 HTTPS。
+      {
+        'Текущая служба использует самозаверяющий сертификат. Подтвердите, что адрес доступа заслуживает доверия. Рекомендуется импортировать формальный сертификат в «Настройки → Доступ через браузер» на рабочем столе или предоставить HTTPS через обратный прокси.'
+      }
     </p>
   );
 }
@@ -44,7 +45,7 @@ export default function WebGate() {
       if (current === generation.current) setSession(next);
     } catch (error) {
       if (current === generation.current)
-        setError(error instanceof Error ? error.message : '读取登录状态失败。');
+        setError(error instanceof Error ? error.message : 'Не удалось прочитать статус входа.');
     } finally {
       if (current === generation.current) setBusy(false);
     }
@@ -59,7 +60,7 @@ export default function WebGate() {
     setSession((value) => (value ? { ...value, authenticated: false, session: undefined } : null));
     setPassword('');
     setCode('');
-    setError('登录已结束，请重新登录。');
+    setError('Вход завершен, пожалуйста, войдите снова.');
     void check();
   }, [check]);
   const logout = useCallback(async () => {
@@ -68,7 +69,9 @@ export default function WebGate() {
       expired();
       setError('');
     } catch (error) {
-      throw new Error(error instanceof Error ? error.message : '退出登录失败，请重试。');
+      throw new Error(
+        error instanceof Error ? error.message : 'Не удалось выйти из системы, попробуйте еще раз.',
+      );
     }
   }, [expired]);
   if (session?.authenticated)
@@ -77,14 +80,14 @@ export default function WebGate() {
     <main className="web-login">
       <section className="web-login-body">
         <h1>CC Desk Tunnel</h1>
-        <p className="muted">登录服务端工作台</p>
+        <p className="muted">{'Войдите в рабочую среду сервера'}</p>
         {session?.selfSigned && <CertificateWarning />}
         {!session ? (
           <>
-            <p role="status">{busy ? '正在连接服务…' : error}</p>
+            <p role="status">{busy ? 'Подключение к сервису…' : error}</p>
             {!busy && (
               <button className="button" onClick={() => void check()}>
-                重试
+                {'Попробуйте еще раз'}
               </button>
             )}
           </>
@@ -106,7 +109,9 @@ export default function WebGate() {
                   },
                   (error: unknown) => {
                     if (current === generation.current)
-                      setError(error instanceof Error ? error.message : '登录失败。');
+                      setError(
+                        error instanceof Error ? error.message : 'Не удалось войти в систему.',
+                      );
                   },
                 )
                 .finally(() => {
@@ -115,7 +120,7 @@ export default function WebGate() {
             }}
           >
             <label>
-              服务凭据
+              {'Токен доступа к серверу'}
               <input
                 type="password"
                 autoComplete="current-password"
@@ -127,7 +132,7 @@ export default function WebGate() {
             </label>
             {session.totpEnabled && (
               <label>
-                验证器动态码
+                {'Динамический код валидатора'}
                 <input
                   inputMode="numeric"
                   autoComplete="one-time-code"
@@ -140,14 +145,18 @@ export default function WebGate() {
                 />
               </label>
             )}
-            {!session.totpEnabled && <p className="muted">建议开启验证器两步验证。</p>}
+            {!session.totpEnabled && (
+              <p className="muted">
+                {'Рекомендуется включить двухэтапную проверку аутентификатора.'}
+              </p>
+            )}
             {error && (
               <p className="error" role="alert">
                 {error}
               </p>
             )}
             <button className="button primary" disabled={busy}>
-              {busy ? '正在登录…' : '登录'}
+              {busy ? 'Войти...' : 'Войти'}
             </button>
           </form>
         )}

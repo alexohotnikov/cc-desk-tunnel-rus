@@ -100,29 +100,29 @@ export default function HelpCenter({
     <>
       <aside className="sidebar help-side">
         <div className="sidebar-brand">
-          <span className="brand">帮助</span>
+          <span className="brand">{'Справка'}</span>
         </div>
         <label className="session-search">
           <Search />
           <input
-            aria-label="搜索帮助"
+            aria-label={'Поиск помощи'}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => event.key === 'Escape' && setQuery('')}
-            placeholder="搜索帮助"
+            placeholder={'Поиск помощи'}
           />
           {query && (
             <button
               type="button"
               className="help-search-clear"
-              aria-label="清除搜索"
+              aria-label={'Очистить поиск'}
               onClick={() => setQuery('')}
             >
               <X />
             </button>
           )}
         </label>
-        <nav className="session-list help-nav" aria-label="帮助目录">
+        <nav className="session-list help-nav" aria-label={'Каталог справки'}>
           <button
             type="button"
             className="side-action"
@@ -130,7 +130,7 @@ export default function HelpCenter({
             onClick={() => open()}
           >
             <House />
-            首页
+            {'Домашняя страница'}
           </button>
           {news.length > 0 && (
             <button
@@ -140,7 +140,7 @@ export default function HelpCenter({
               onClick={() => open(NEWS)}
             >
               <Sparkles />
-              <span className="help-nav-name">这一版新增</span>
+              <span className="help-nav-name">{'Новое в этой версии'}</span>
               <span className="help-count">{news.length}</span>
             </button>
           )}
@@ -157,7 +157,7 @@ export default function HelpCenter({
         </nav>
       </aside>
       <main className="workspace">
-        <section className="page help-page" aria-label="帮助" ref={page}>
+        <section className="page help-page" aria-label={'Справка'} ref={page}>
           <div className="page-body help-body">
             {query.trim() ? (
               <Results query={query} found={found} open={open} />
@@ -179,12 +179,12 @@ const anchorId = (anchor: string) => `help-${anchor}`;
 
 function Fresh({ kind }: { kind: 'new' | 'changed' }) {
   return kind === 'new' ? (
-    <span className="help-new" title="这一版新增">
-      新
+    <span className="help-new" title={'Новое в этой версии'}>
+      {'новый'}
     </span>
   ) : (
-    <span className="help-new changed" title="这一版有新内容">
-      更新
+    <span className="help-new changed" title={'В этом выпуске новый контент'}>
+      {'Обновить'}
     </span>
   );
 }
@@ -206,20 +206,24 @@ function Home({ list, news, context }: { list: Article[]; news: News[]; context:
     <>
       <header className="help-hero">
         <div className="help-hero-text">
-          <span className="help-kicker">CC Desk Tunnel 帮助</span>
+          <span className="help-kicker">{'CC Desk Tunnel Справка'}</span>
           <h1>
-            Claude Code 住在服务器上，
+            {'Claude Code живет на сервере,'}
             <br />
-            你的每台电脑都是它的手
+            {'Каждый из ваших компьютеров — его рука'}
           </h1>
-          <p>会话、记忆和账号集中在服务端；项目、文件和命令留在各自的电脑上。</p>
+          <p>
+            {
+              'Сеансы, память и учетные записи централизованно хранятся на сервере; проекты, файлы и команды остаются на своих компьютерах.'
+            }
+          </p>
           <div className="help-hero-actions">
             <button type="button" className="button primary" onClick={() => go('first-steps')}>
-              第一次使用
+              {'первый раз использую'}
               <ArrowRight />
             </button>
             <button type="button" className="button" onClick={() => go('how-it-works')}>
-              它是怎么工作的
+              {'как это работает'}
             </button>
           </div>
         </div>
@@ -229,29 +233,35 @@ function Home({ list, news, context }: { list: Article[]; news: News[]; context:
         <button type="button" className="help-banner" onClick={() => go(NEWS)}>
           <Sparkles />
           <span>
-            <strong>{version} 新增了什么</strong>
-            <small>{summary(version) || `${news.length} 项新功能，点开看怎么用`}</small>
+            <strong>
+              {version}
+              {' Что нового'}
+            </strong>
+            <small>
+              {summary(version) ||
+                `${news.length} новая функция, нажмите, чтобы узнать, как ее использовать`}
+            </small>
           </span>
           <ChevronRight />
         </button>
       )}
       <section className="help-section">
-        <h2 className="help-section-title">三步开始</h2>
+        <h2 className="help-section-title">{'Три шага для начала'}</h2>
         <div className="help-start">
           {[
             {
-              title: '添加项目',
-              text: '选电脑上的一个文件夹，Claude 在那里干活。',
+              title: 'Добавить проект',
+              text: 'Выберите папку на своем компьютере, и Claude будет работать там.',
               target: { doing: 'addProject' } as Target,
             },
             {
-              title: '说出任务',
-              text: '新建会话，像在终端里用 Claude Code 一样说话。',
+              title: 'Скажи задачу',
+              text: 'Создайте новый сессия и говорите в терминале как Claude Code.',
               target: { doing: 'newSession' } as Target,
             },
             {
-              title: '看着它做',
-              text: '每一步折成一行；要动手时按审批模式问你。',
+              title: 'смотри, как это делается',
+              text: 'Сложите каждый шаг в линию; когда вы хотите принять меры, нажмите режим одобрения, чтобы спросить вас.',
               target: { article: 'approval' } as Target,
             },
           ].map((step, index) => (
@@ -273,8 +283,12 @@ function Home({ list, news, context }: { list: Article[]; news: News[]; context:
       {offered.length > 0 && (
         <section className="help-section">
           <h2 className="help-section-title">
-            试试这样说
-            <small>点“试试”放进新会话的输入框，改好再发</small>
+            {'попробуй сказать это'}
+            <small>
+              {
+                'Нажмите «Попробовать» и поместите его в поле ввода нового сессии, внесите изменения и отправьте еще раз.'
+              }
+            </small>
           </h2>
           <div className="help-prompts">
             {offered.slice(0, 4).map((item) => (
@@ -284,7 +298,7 @@ function Home({ list, news, context }: { list: Article[]; news: News[]; context:
         </section>
       )}
       <section className="help-section">
-        <h2 className="help-section-title">按主题浏览</h2>
+        <h2 className="help-section-title">{'Просмотр по теме'}</h2>
         <div className="help-groups">
           {groups.map((group) => {
             const members = list.filter((item) => item.group === group.id);
@@ -317,7 +331,7 @@ function Home({ list, news, context }: { list: Article[]; news: News[]; context:
       <footer className="help-foot">
         {project.url && (
           <button type="button" className="text-link" onClick={openProject}>
-            项目主页与完整文档
+            {'Домашняя страница проекта и полная документация'}
             <ExternalLink />
           </button>
         )}
@@ -331,12 +345,12 @@ function NewsView({ news, context }: { news: News[]; context: Context }) {
   const { version, go } = context;
   return (
     <article className="help-article">
-      <nav className="help-crumbs" aria-label="位置">
+      <nav className="help-crumbs" aria-label={'местоположение'}>
         <button type="button" className="text-link" onClick={() => go()}>
-          帮助
+          {'Справка'}
         </button>
         <ChevronRight />
-        <span>开始使用</span>
+        <span>{'Начать'}</span>
       </nav>
       <header className="help-article-head">
         <span className="help-article-icon">
@@ -344,9 +358,15 @@ function NewsView({ news, context }: { news: News[]; context: Context }) {
         </span>
         <div>
           <div className="help-title-row">
-            <h1>{version} 新增</h1>
+            <h1>
+              {version}
+              {' Новый'}
+            </h1>
           </div>
-          <p className="help-lead">{summary(version) || '这一版带来的新功能，点开看怎么用。'}</p>
+          <p className="help-lead">
+            {summary(version) ||
+              'В этой версии добавлены новые функции. Нажмите, чтобы узнать, как их использовать.'}
+          </p>
         </div>
       </header>
       <div className="help-news">
@@ -365,7 +385,7 @@ function NewsView({ news, context }: { news: News[]; context: Context }) {
               <Inline text={item.text} context={context} />
             </small>
             <span className="help-news-more">
-              看怎么用
+              {'Посмотрите, как его использовать'}
               <ArrowRight />
             </span>
           </button>
@@ -374,11 +394,13 @@ function NewsView({ news, context }: { news: News[]; context: Context }) {
       <aside className="help-callout note">
         <Info />
         <div>
-          <strong>完整的变更</strong>
+          <strong>{'полные изменения'}</strong>
           <p>
-            每一项改动与修复见
-            <InlineLink words="关于与更新" to="settings:about" context={context} />
-            里的“更新内容”。文中标着“新”的段落，是这一版加的。
+            {'О каждом изменении и исправлении см.'}
+            <InlineLink words={'О приложении и обновления'} to="settings:about" context={context} />
+            {
+              '«Обновить содержание». В этом издании добавлены абзацы, помеченные в тексте как «новые».'
+            }
           </p>
         </div>
       </aside>
@@ -410,9 +432,9 @@ function ArticleView({
   );
   return (
     <article className="help-article">
-      <nav className="help-crumbs" aria-label="位置">
+      <nav className="help-crumbs" aria-label={'местоположение'}>
         <button type="button" className="text-link" onClick={() => go()}>
-          帮助
+          {'Справка'}
         </button>
         <ChevronRight />
         <span>{group?.name}</span>
@@ -432,7 +454,7 @@ function ArticleView({
         </div>
       </header>
       {headings.length >= 4 && (
-        <nav className="help-toc" aria-label="本页内容">
+        <nav className="help-toc" aria-label={'Содержание этой страницы'}>
           {headings.map((heading) => (
             <button
               type="button"
@@ -448,7 +470,10 @@ function ArticleView({
         // Within an article that is new as a whole, nothing more is marked.
         block.since === version && fresh !== 'new' ? (
           <div className="help-fresh" key={at}>
-            <span className="help-fresh-tag">{version} 新增</span>
+            <span className="help-fresh-tag">
+              {version}
+              {' Новый'}
+            </span>
             <BlockView block={block} context={context} />
           </div>
         ) : (
@@ -457,7 +482,7 @@ function ArticleView({
       )}
       {related.length > 0 && (
         <section className="help-related">
-          <h2>相关</h2>
+          <h2>{'Похожие'}</h2>
           <div className="help-related-list">
             {related.map((item) => (
               <button
@@ -481,7 +506,7 @@ function ArticleView({
           <button type="button" onClick={() => go(previous.id)}>
             <ArrowLeft />
             <span>
-              <small>上一篇</small>
+              <small>{'Предыдущая статья'}</small>
               {previous.title}
             </span>
           </button>
@@ -491,7 +516,7 @@ function ArticleView({
         {next && (
           <button type="button" className="next" onClick={() => go(next.id)}>
             <span>
-              <small>下一篇</small>
+              <small>{'Следующая статья'}</small>
               {next.title}
             </span>
             <ArrowRight />
@@ -587,7 +612,7 @@ function BlockView({ block, context }: { block: Block; context: Context }) {
         <div className="help-code">
           <div className="help-code-head">
             <span>{block.label}</span>
-            <CopyButton text={block.text} label="复制" />
+            <CopyButton text={block.text} label={'Копировать'} />
           </div>
           <pre>
             <code>{block.text}</code>
@@ -694,17 +719,17 @@ function PromptCard({
           <button
             type="button"
             className="help-try"
-            title="新建一个会话，把这句话放进输入框"
+            title={'Создайте новый разговор и поместите это предложение в поле ввода.'}
             onClick={() => context.tryPrompt!(text)}
           >
             <MessageSquarePlus />
-            试试
+            {'попробуй'}
           </button>
         )}
-        <CopyButton text={text} label="复制" />
+        <CopyButton text={text} label={'Копировать'} />
         {more && (
           <button type="button" className="text-link help-more" onClick={() => context.go(more)}>
-            说明
+            {'Описание'}
           </button>
         )}
       </div>
@@ -725,7 +750,7 @@ function Keys({ browser }: { browser: boolean }) {
     .filter(([, keys]) => keys);
   return (
     <div className="help-keys">
-      {[['命令菜单（在输入框里）', '/'], ...rows].map(([name, keys]) => (
+      {[['Меню команд (в поле ввода)', '/'], ...rows].map(([name, keys]) => (
         <div className="help-key" key={name}>
           <span>{name}</span>
           <span className="help-key-combo">
@@ -751,7 +776,7 @@ function Results({
   return (
     <section className="help-results">
       <h1 className="help-results-title">
-        “{query.trim()}”<small>{found.length ? `${found.length} 篇` : '没有找到'}</small>
+        “{query.trim()}”<small>{found.length ? `Глава ${found.length}` : 'не найден'}</small>
       </h1>
       {found.map(({ article, snippet }) => (
         <button
@@ -769,13 +794,19 @@ function Results({
           <ChevronRight />
         </button>
       ))}
-      {!found.length && <p className="muted">换个说法试试，比如“额度”“其他电脑”“连不上”。</p>}
+      {!found.length && (
+        <p className="muted">
+          {
+            'Попробуйте использовать другое слово, например «сумма», «другие компьютеры» и «невозможно подключиться».'
+          }
+        </p>
+      )}
     </section>
   );
 }
 
 const fill = (text: string, { here, others }: { here: string; others: string[] }) =>
-  text.replaceAll('{device}', others[0] ?? '另一台电脑').replaceAll('{here}', here);
+  text.replaceAll('{device}', others[0] ?? 'другой компьютер').replaceAll('{here}', here);
 // Text without its marks, for a line under a title and for the search.
 const plain = (text: string, context: Context) =>
   fill(text, context)

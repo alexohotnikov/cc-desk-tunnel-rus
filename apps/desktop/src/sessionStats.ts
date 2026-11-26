@@ -17,55 +17,55 @@ export type SessionField = {
 
 const total = (stats: SessionStats) =>
   stats.inputTokens + stats.outputTokens + stats.cacheReadTokens + stats.cacheCreationTokens;
-const count = (value: number) => `${value.toLocaleString('zh-CN')} tok`;
+const count = (value: number) => `${value.toLocaleString('ru-RU')} tok`;
 
 export const sessionFields: SessionField[] = [
   {
     key: 'turns',
     group: 'session',
-    label: '轮数',
+    label: 'Количество раундов',
     summary: true,
     // Requests from before the log named their prompts count as steps but belong to no turn.
-    value: (stats) => (stats.turns ? `${stats.turns} 轮` : null),
-    short: (stats) => `${stats.turns} 轮`,
+    value: (stats) => (stats.turns ? `${stats.turns} колесо` : null),
+    short: (stats) => `${stats.turns} колесо`,
   },
   {
     key: 'steps',
     group: 'session',
-    label: '步数',
+    label: 'количество шагов',
     summary: true,
-    value: (stats) => `${stats.requests} 步`,
-    short: (stats) => `${stats.requests} 步`,
+    value: (stats) => `${stats.requests} шаги`,
+    short: (stats) => `${stats.requests} шаги`,
   },
   {
     key: 'speed',
     group: 'session',
-    label: '平均速度',
+    label: 'средняя скорость',
     summary: true,
     value: (stats) =>
       stats.outputPerSecond == null ? null : `${stats.outputPerSecond.toFixed(1)} tok/s`,
-    short: (stats) => `平均 ${Math.round(stats.outputPerSecond!)} tok/s`,
+    short: (stats) => `Среднее значение ${Math.round(stats.outputPerSecond!)} ток/с`,
   },
   {
     key: 'ttft',
     group: 'session',
-    label: '平均首字',
+    label: 'Среднее первое слово',
     summary: false,
     value: (stats) => (stats.ttftMs == null ? null : seconds(stats.ttftMs)),
-    short: (stats) => `首字 ${seconds(stats.ttftMs!)}`,
+    short: (stats) => `Начальный ${seconds(stats.ttftMs!)}`,
   },
   {
     key: 'modelTime',
     group: 'session',
-    label: '模型用时',
+    label: 'Модельное время',
     summary: false,
     value: (stats) => seconds(stats.modelMs),
-    short: (stats) => `模型 ${seconds(stats.modelMs)}`,
+    short: (stats) => `Модель ${seconds(stats.modelMs)}`,
   },
   {
     key: 'tokens',
     group: 'tokens',
-    label: '总用量',
+    label: 'Общая дозировка',
     summary: true,
     value: (stats) => count(total(stats)),
     short: (stats) => `${tokens(total(stats))} tok`,
@@ -73,47 +73,48 @@ export const sessionFields: SessionField[] = [
   {
     key: 'cacheHit',
     group: 'tokens',
-    label: '缓存命中',
+    label: 'попадание в кэш',
     summary: true,
     value: (stats) => (total(stats) ? percent(cacheHitRate(stats)) : null),
-    short: (stats) => `缓存命中 ${percent(cacheHitRate(stats))}`,
+    short: (stats) => `Попадание в кэш ${percent(cacheHitRate(stats))}`,
   },
   {
     key: 'input',
     group: 'tokens',
-    label: '未缓存输入',
+    label: 'Ввод не кэшируется',
     summary: false,
     value: (stats) => count(stats.inputTokens),
   },
   {
     key: 'cacheRead',
     group: 'tokens',
-    label: '缓存读取',
+    label: 'чтение кэша',
     summary: false,
     value: (stats) => count(stats.cacheReadTokens),
   },
   {
     key: 'cacheWrite',
     group: 'tokens',
-    label: '缓存写入',
+    label: 'кэш записывает',
     summary: false,
     value: (stats) => count(stats.cacheCreationTokens),
   },
   {
     key: 'output',
     group: 'tokens',
-    label: '输出',
+    label: 'вывод',
     summary: false,
     value: (stats) => count(stats.outputTokens),
   },
   {
     key: 'cost',
     group: 'tokens',
-    label: '等价费用',
+    label: 'Эквивалентная плата',
     summary: false,
     // The official CLI's API-price estimate, not a subscription bill.
-    value: (stats) => (stats.requests ? `${dollars(stats.costUsd)}（按 API 价格估算）` : null),
-    short: (stats) => `等价 ${dollars(stats.costUsd)}`,
+    value: (stats) =>
+      stats.requests ? `${dollars(stats.costUsd)}(оценка на основе цены API)` : null,
+    short: (stats) => `Эквивалент ${dollars(stats.costUsd)}`,
   },
 ];
 

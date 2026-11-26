@@ -16,54 +16,59 @@ export type StatField = {
 
 const total = (stats: TurnStats) =>
   stats.inputTokens + stats.outputTokens + stats.cacheReadTokens + stats.cacheCreationTokens;
-const count = (value: number) => `${value.toLocaleString('zh-CN')} tok`;
+const count = (value: number) => `${value.toLocaleString('ru-RU')} tok`;
 
 export const statFields: StatField[] = [
   {
     key: 'tokens',
-    label: 'Token 用量',
+    label: 'Расход токенов',
     summary: true,
     value: (stats) => count(total(stats)),
     short: (stats) => `${tokens(total(stats))} tok`,
   },
   {
     key: 'ttft',
-    label: '平均首字',
+    label: 'Среднее первое слово',
     summary: true,
     value: (stats) => (stats.ttftMs == null ? null : seconds(stats.ttftMs)),
   },
   {
     key: 'speed',
-    label: '平均速度',
+    label: 'средняя скорость',
     summary: true,
     value: (stats) =>
       stats.outputPerSecond == null ? null : `${stats.outputPerSecond.toFixed(1)} tok/s`,
-    short: (stats) => `平均 ${Math.round(stats.outputPerSecond!)} tok/s`,
+    short: (stats) => `Среднее значение ${Math.round(stats.outputPerSecond!)} ток/с`,
   },
-  { key: 'modelTime', label: '模型用时', summary: false, value: (stats) => seconds(stats.modelMs) },
+  {
+    key: 'modelTime',
+    label: 'Модельное время',
+    summary: false,
+    value: (stats) => seconds(stats.modelMs),
+  },
   {
     key: 'requests',
-    label: '模型请求',
+    label: 'запрос модели',
     summary: false,
-    value: (stats) => `${stats.requests} 次`,
+    value: (stats) => `${stats.requests} раз`,
   },
-  { key: 'input', label: '输入', summary: false, value: (stats) => count(stats.inputTokens) },
-  { key: 'output', label: '输出', summary: false, value: (stats) => count(stats.outputTokens) },
+  { key: 'input', label: 'ввод', summary: false, value: (stats) => count(stats.inputTokens) },
+  { key: 'output', label: 'вывод', summary: false, value: (stats) => count(stats.outputTokens) },
   {
     key: 'cacheRead',
-    label: '缓存读取',
+    label: 'чтение кэша',
     summary: false,
     value: (stats) => count(stats.cacheReadTokens),
   },
   {
     key: 'cacheWrite',
-    label: '缓存写入',
+    label: 'кэш записывает',
     summary: false,
     value: (stats) => count(stats.cacheCreationTokens),
   },
   {
     key: 'cacheHit',
-    label: '缓存命中',
+    label: 'попадание в кэш',
     summary: false,
     value: (stats) => (total(stats) ? percent(cacheHitRate(stats)) : null),
   },

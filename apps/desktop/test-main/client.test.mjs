@@ -246,14 +246,14 @@ for (const type of [
     assert.ok(error instanceof RequestInterruptedError);
     const readOnly = !['message.send', 'settings.update'].includes(type);
     assert.equal(error.readOnly, readOnly);
-    assert.match(error.describe(false), /连接中断/);
-    assert.match(error.describe(true), /连接已恢复/);
+    assert.match(error.describe(false), /Соединение было прервано/);
+    assert.match(error.describe(true), /Соединение восстановлено/);
     if (readOnly) {
-      assert.match(error.describe(true), /读取未完成/);
-      assert.doesNotMatch(error.describe(true), /提交|任务可能/);
+      assert.match(error.describe(true), /чтение не было завершено/);
+      assert.doesNotMatch(error.describe(true), /подтверждение последнего запроса|задача все еще/);
     } else {
-      assert.match(error.describe(true), /上次请求.*确认.*未收到/);
-      assert.match(error.describe(true), /不会自动重发/);
+      assert.match(error.describe(true), /подтверждение.*последнего запроса.*не было получено/);
+      assert.match(error.describe(true), /не будет автоматически отправлено повторно/);
     }
     assert.equal(client.pending.size, 0);
     assert.equal(socket.sent.filter((command) => command.type === type).length, 1);
@@ -564,12 +564,12 @@ test('conversation folds a finished turn into question, activity and answer', ()
     turn.steps.map((step) => step.kind),
     ['assistant', 'work'],
   );
-  assert.equal(summarize(turn.steps[1], true, true).label, '正在编辑文件');
+  assert.equal(summarize(turn.steps[1], true, true).label, 'Сейчас: Редактирование файла');
   assert.deepEqual(
     (({ verb, subject, added, removed }) => ({ verb, subject, added, removed }))(
       describe(turn.steps[1].items[1], true),
     ),
-    { verb: '编辑', subject: 'app.py', added: 3, removed: 1 },
+    { verb: 'Правка', subject: 'app.py', added: 3, removed: 1 },
   );
   events.push(
     event(65, {
@@ -592,8 +592,11 @@ test('conversation folds a finished turn into question, activity and answer', ()
   assert.equal(turns.length, 2);
   assert.equal(turn.answer.text, '改好了。');
   assert.equal(turn.tools, 2);
-  assert.equal(duration(turn.startedAt, turn.endedAt), '1 分 7 秒');
-  assert.equal(summarize(turn.steps[1], false, false).label, '读取了 1 个文件，编辑了 1 个文件');
+  assert.equal(duration(turn.startedAt, turn.endedAt), '1 мин. 7 сек.');
+  assert.equal(
+    summarize(turn.steps[1], false, false).label,
+    'Файлов прочитано: 1, Файлов изменено: 1',
+  );
   assert.equal(turns[1].endedAt, undefined);
 });
 
@@ -626,7 +629,7 @@ test('scheduled tasks: the file round-trips, bad tasks are named, and rules find
   assert.deepEqual(mixed.tasks, [{ ...task, effort: null }]);
   assert.deepEqual(
     mixed.problems.map((problem) => problem.split('：')[0]),
-    ['“坏时间”', '“重复”', '“太频繁”', '第 5 个任务'],
+    ['“坏时间”', '“重复”', '“太频繁”', 'Задача 5'],
   );
   assert.ok(parseTasks('{ not json').broken);
   assert.ok(parseTasks('{}').broken);
@@ -652,11 +655,11 @@ test('scheduled tasks: the file round-trips, bad tasks are named, and rules find
     local(2026, 9, 7, 10, 1),
   );
   assert.equal(nextRun({ type: 'once', at: '2026-10-07T10:00' }, wednesday), null);
-  assert.equal(describeSchedule(task.schedule), '每周一、五 09:30');
-  assert.equal(describeSchedule({ type: 'interval', minutes: 120 }), '每 2 小时');
+  assert.equal(describeSchedule(task.schedule), 'Каждую неделю: Пн, Пт 09:30');
+  assert.equal(describeSchedule({ type: 'interval', minutes: 120 }), 'Каждые 2 ч');
   assert.equal(
     taskMessage(task, wednesday),
-    '[定时任务「日报」· 计划时间 2026-10-07 10:00]\n\n整理今天的提交',
+    '[Задача по расписанию «日报» · Время 2026-10-07 10:00]\n\n整理今天的提交',
   );
 });
 

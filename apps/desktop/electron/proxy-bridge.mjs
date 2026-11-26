@@ -30,7 +30,9 @@ export function certificateMatches(observed, trusted) {
 export function controlTlsOptions(config) {
   if (!config.fingerprint) return { rejectUnauthorized: true };
   if (!certificateMatches(config.fingerprint, config.fingerprint))
-    throw new Error('请输入可信安装信息中的 SHA256 证书指纹，或留空使用 CA 验证。');
+    throw new Error(
+      'Введите отпечаток сертификата SHA256 из информации о доверенной установке или оставьте поле пустым, чтобы использовать проверку CA.',
+    );
   return { rejectUnauthorized: false };
 }
 // The waits of connecting, in milliseconds. Whatever is not a sensible number of seconds takes the default, and
@@ -78,7 +80,11 @@ export async function authorizedGet(address, config, path, token, resolveProxy) 
         !certificateMatches(socket.getPeerCertificate().fingerprint256, config.fingerprint)
       ) {
         socket.destroy();
-        reject(new Error('服务证书指纹不匹配；未发送服务凭据。'));
+        reject(
+          new Error(
+            'Отпечатки сертификатов службы не совпадают; учетные данные службы не были отправлены.',
+          ),
+        );
       } else resolve();
     });
     socket.once('error', reject);
@@ -111,7 +117,7 @@ export async function openProxyBridge(
     address.search ||
     address.hash
   )
-    throw new Error('原生模式需要不含凭据的 WSS 地址。');
+    throw new Error('В собственном режиме требуется адрес WSS без учетных данных.');
   // A malformed pin is refused here, before anything listens or connects.
   controlTlsOptions(config);
   const waits = connectionWaits(config.waits);
@@ -186,7 +192,8 @@ export async function openProxyBridge(
         fail(
           offerReceived
             ? channelFailure(waits.ready / 1000, current.channels?.lastError, target, route.proxy)
-            : `服务端在 ${waits.ready / 1000} 秒内没有完成应答。\n请检查网络是否稳定，或稍后重试；反复出现时查看服务端日志。`,
+            : `Сервер не завершил ответ в течение ${waits.ready / 1000} секунд.
+Пожалуйста, проверьте, стабильна ли сеть, или повторите попытку позже; проверьте журнал сервера, если это происходит неоднократно.`,
           'connection_lost',
         ),
       waits.ready,
@@ -222,7 +229,7 @@ export async function openProxyBridge(
             reject(
               Object.assign(
                 new Error(
-                  '执行通道连到的服务证书指纹不匹配；未发送任何凭据。\n控制连接校验通过之后，同一地址应答了另一张证书：请确认服务地址没有被劫持或指向多台服务器。',
+                  'Отпечаток сертификата сервиса, к которому подключен канал исполнения, не совпадает; учетные данные не были отправлены.\nПосле прохождения проверки управляющего соединения тот же адрес отвечает другим сертификатом: подтвердите, что адрес службы не был захвачен и не направлен на несколько серверов.',
                 ),
                 { fatal: true },
               ),
@@ -246,7 +253,7 @@ export async function openProxyBridge(
         !certificateMatches(remote._socket.getPeerCertificate().fingerprint256, config.fingerprint)
       ) {
         fail(
-          '服务证书指纹不匹配；未发送服务凭据。\n请核对“服务证书指纹”是否与安装时给出的一致；服务端更换过证书后需要填新的指纹。若两者都没变，说明连到的不是你的服务器。',
+          'Отпечатки сертификатов службы не совпадают; учетные данные службы не были отправлены.\nПроверьте, соответствует ли «отпечаток сервисного сертификата» тому, который был указан во время установки; после замены сертификата на сервере необходимо заполнить новый отпечаток пальца. Если ничего не изменится, это означает, что сервер, к которому вы подключаетесь, не ваш.',
         );
         return;
       }
@@ -261,7 +268,8 @@ export async function openProxyBridge(
         // periods of silence.
         if (silent > heartbeatMs * 2.5)
           fail(
-            `已有 ${Math.round(silent / 1000)} 秒没有收到服务端的任何数据，连接已经断开。\n途中的网络、代理或反向代理中断了这条连接而没有通知本机。`,
+            `Никакие данные не были получены от сервера в течение ${Math.round(silent / 1000)} секунд, и соединение было прервано.
+Сеть на маршруте, прокси-сервер или обратный прокси-сервер прервали соединение без уведомления компьютера.`,
             'connection_lost',
           );
         else if (remote.readyState === WebSocket.OPEN) remote.ping();
@@ -289,7 +297,7 @@ export async function openProxyBridge(
         if (verified && remote.readyState === WebSocket.OPEN) remote.send(JSON.stringify(message));
         else queue.push(JSON.stringify(message));
       } catch {
-        fail('客户端消息格式错误。');
+        fail('Ошибка формата сообщения клиента.');
       }
     });
     remote.on('message', (raw) => {
@@ -298,7 +306,9 @@ export async function openProxyBridge(
       try {
         message = serverMessageSchema.parse(JSON.parse(raw.toString('utf8')));
       } catch {
-        fail('服务端的消息无法识别。\n客户端与服务端的版本可能不一致，请把两者升级到同一版本。');
+        fail(
+          'Сообщение на стороне сервера не может быть распознано.\nВерсии клиента и сервера могут быть несовместимы. Пожалуйста, обновите обе версии до одной и той же.',
+        );
         return;
       }
       if (message.type === 'web.settings.state')
@@ -309,7 +319,7 @@ export async function openProxyBridge(
         log(`The service refused or ended the connection: ${message.code}.`);
       if (message.type === 'tunnel.offer') {
         if (offerReceived || !nativeReady || nativeReady.connectionId !== message.connectionId) {
-          fail('隧道连接标识不匹配。');
+          fail('Идентификаторы туннельных соединений не совпадают.');
           return;
         }
         offerReceived = true;
@@ -342,7 +352,7 @@ export async function openProxyBridge(
         release = message.client;
       } else if (message.type === 'tunnel.ready') {
         if (!offerReceived || message.connectionId !== nativeReady?.connectionId) {
-          fail('隧道就绪标识不匹配。');
+          fail('Несоответствие идентификатора готовности туннеля.');
           return;
         }
         clearTimeout(timer);
@@ -427,14 +437,17 @@ export async function openProxyBridge(
   ) {
     // The service holds the Windows installer only.
     if (process.platform !== 'win32')
-      throw new Error('这个系统上的客户端不能在应用内升级，请到发布页下载新版本。');
-    if (!release || !token) throw new Error('服务端没有提供客户端安装包。');
+      throw new Error(
+        'Клиент в этой системе не может быть обновлен внутри приложения. Пожалуйста, перейдите на страницу релизов, чтобы загрузить новую версию.',
+      );
+    if (!release || !token) throw new Error('Сервер не предоставляет установочный пакет клиента.');
     const expected = release;
     const target = join(directory, `CC-Desk-Tunnel-Setup-${expected.version}-x64.exe`);
-    const seconds = `${Math.round(stall / 1000)} 秒`;
+    const seconds = `${Math.round(stall / 1000)} сек.`;
     const failed = (reason) =>
       Object.assign(
-        new Error(`从服务端下载安装包失败（${reason}）。\n可以重试，或改从 GitHub 发布页下载。`),
+        new Error(`Не удалось загрузить установочный пакет с сервера (${reason}).
+Вы можете попробовать еще раз или вместо этого загрузить со страницы выпуска GitHub.`),
         { told: true },
       );
     if (signal?.aborted) throw cancelled();
@@ -444,7 +457,7 @@ export async function openProxyBridge(
     let response;
     try {
       response = await new Promise((resolve, reject) => {
-        quiet = setTimeout(() => reject(failed(`${seconds}没有响应`)), stall);
+        quiet = setTimeout(() => reject(failed(`${seconds} Нет ответа`)), stall);
         stop = () => reject(cancelled());
         signal?.addEventListener('abort', stop);
         asked.then(resolve, (error) => reject(failed(error.message)));
@@ -463,14 +476,16 @@ export async function openProxyBridge(
     if (response.statusCode !== 200) {
       response.resume();
       throw failed(
-        response.statusCode === 404 ? '服务端还没有这个安装包' : `HTTP ${response.statusCode}`,
+        response.statusCode === 404
+          ? 'На сервере еще нет данного установочного пакета'
+          : `HTTP ${response.statusCode}`,
       );
     }
     const hash = createHash('sha256');
     let received = 0;
     const watch = () => {
       clearTimeout(quiet);
-      quiet = setTimeout(() => response.destroy(failed(`${seconds}没有收到数据`)), stall);
+      quiet = setTimeout(() => response.destroy(failed(`${seconds} не получил данные`)), stall);
     };
     stop = () => response.destroy(cancelled());
     signal?.addEventListener('abort', stop);
@@ -483,10 +498,13 @@ export async function openProxyBridge(
     });
     try {
       await pipeline(response, createWriteStream(target));
-      if (hash.digest('hex') !== expected.sha256) throw new Error('安装包校验失败，已放弃升级。');
+      if (hash.digest('hex') !== expected.sha256)
+        throw new Error('Проверка установочного пакета не удалась, и обновление было прекращено.');
     } catch (error) {
       await rm(target, { force: true });
-      throw error.told || error.cancelled || error.message === '安装包校验失败，已放弃升级。'
+      throw error.told ||
+        error.cancelled ||
+        error.message === 'Проверка установочного пакета не удалась, и обновление было прекращено.'
         ? error
         : failed(error.message);
     } finally {
@@ -501,11 +519,11 @@ export async function openProxyBridge(
   async function openFiles(heartbeatMs = 15000) {
     const current = pair;
     if (closed || !current?.offer || !current.dial)
-      throw new Error('还没有连上服务，或执行通道尚未就绪。');
+      throw new Error('Сервис не подключен или канал исполнения еще не готов.');
     const channel = await current.dial();
     if (closed) {
       channel.terminate();
-      throw new Error('连接已经断开。');
+      throw new Error('Соединение потеряно.');
     }
     channel.send(JSON.stringify({ type: 'files.attach', ...current.offer }));
     // The stream takes over the connection's frames from here, in the same tick, so no bytes are missed.

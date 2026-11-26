@@ -11,9 +11,11 @@ function generate(supervisor, path) {
         stdio: 'ignore',
       },
     );
-    child.once('error', () => reject(new Error('无法启动系统 ssh-keygen。')));
+    child.once('error', () => reject(new Error('Невозможно запустить системный ssh-keygen.')));
     child.once('close', (code) =>
-      code === 0 ? resolve() : reject(new Error('无法生成本次连接的 SSH 密钥。')),
+      code === 0
+        ? resolve()
+        : reject(new Error('Невозможно сгенерировать ключ SSH для этого соединения.')),
     );
   });
 }

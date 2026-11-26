@@ -19,20 +19,26 @@ export const modes: Mode[] = [
   {
     value: 'auto',
     name: modeNames.auto,
-    detail: '由 Claude Code 判断风险，只在必要时询问',
+    detail: 'Определите риск по Claude Code и спрашивайте только при необходимости.',
     icon: ShieldCheck,
   },
-  { value: 'default', name: modeNames.default, detail: '编辑文件和执行命令前都先询问', icon: Hand },
+  {
+    value: 'default',
+    name: modeNames.default,
+    detail: 'Спрашивайте перед редактированием файлов и выполнением команд.',
+    icon: Hand,
+  },
   {
     value: 'acceptEdits',
     name: modeNames.acceptEdits,
-    detail: '文件编辑直接通过，执行命令仍先询问',
+    detail: 'Редактирование файлов проходит напрямую, и команды по-прежнему задаются первыми.',
     icon: FilePen,
   },
   {
     value: 'plan',
     name: modeNames.plan,
-    detail: '只调研并写出计划，经你批准后才动手',
+    detail:
+      'Просто изучите и запишите план, а затем принимайте меры только после того, как одобрите его.',
     icon: ListChecks,
   },
 ];
@@ -40,7 +46,8 @@ export const modes: Mode[] = [
 const bypass: Mode = {
   value: 'bypassPermissions',
   name: modeNames.bypassPermissions,
-  detail: '任何操作都不再询问，风险自负',
+  detail:
+    'Больше никаких вопросов по поводу какой-либо операции, выполняйте ее на свой страх и риск.',
   icon: ShieldOff,
 };
 
@@ -81,7 +88,7 @@ export default function PermissionMenu({
         className={
           mode === bypass.value ? 'chip danger' : mode === 'plan' ? 'chip planning' : 'chip'
         }
-        aria-label="审批模式"
+        aria-label={'Режим одобрения'}
         title={current.name}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -93,15 +100,20 @@ export default function PermissionMenu({
         <ChevronDown />
       </button>
       {open && confirming && (
-        <div className="permission-menu" role="alertdialog" aria-label="确认绕过权限">
-          <p className="menu-heading">确认绕过权限？</p>
+        <div
+          className="permission-menu"
+          role="alertdialog"
+          aria-label={'Подтвердите разрешения на обход'}
+        >
+          <p className="menu-heading">{'Подтвердить обход разрешения?'}</p>
           <p className="permission-confirm">
-            这个会话里 Claude
-            做任何事都不再征求同意，包括删除文件和在你的电脑上执行任意命令，直到你换回别的审批模式。只在你能承担后果的环境里使用。
+            {
+              'В этом сессии Claude больше не будет запрашивать разрешение на какие-либо действия, включая удаление файлов и выполнение произвольных команд на вашем компьютере, пока вы не переключитесь обратно в другой режим утверждения. Используйте его только в тех случаях, когда вы можете нести ответственность за последствия.'
+            }
           </p>
           <div className="permission-confirm-actions">
             <button type="button" onClick={() => setConfirming(false)}>
-              取消
+              {'Отмена'}
             </button>
             <button
               type="button"
@@ -111,16 +123,16 @@ export default function PermissionMenu({
                 change(bypass.value);
               }}
             >
-              绕过权限
+              {'Без проверки разрешений'}
             </button>
           </div>
         </div>
       )}
       {open && !confirming && (
-        <div className="permission-menu" role="menu" aria-label="审批模式">
+        <div className="permission-menu" role="menu" aria-label={'Режим одобрения'}>
           <p className="menu-heading">
-            Claude Code 操作前如何征求同意？
-            <HelpLink article="approval" title="各模式怎么选" />
+            {'Claude Code Как получить согласие перед операцией?'}
+            <HelpLink article="approval" title={'Как выбрать каждый режим'} />
           </p>
           {offered.map(({ value, name, detail, icon: Icon }) => (
             <button

@@ -168,8 +168,8 @@ export default function Composer({
           {
             key: 'compact',
             icon: <Shrink />,
-            title: '压缩上下文',
-            detail: metrics?.context ? `已使用 ${metrics.context.percentage}%` : '/compact',
+            title: 'Контекст сжатия',
+            detail: metrics?.context ? `${metrics.context.percentage}% использовано` : '/compact',
             disabled: controlsDisabled || !canCompact,
             run: compact,
           },
@@ -180,8 +180,8 @@ export default function Composer({
           {
             key: 'refresh',
             icon: <RefreshCw />,
-            title: '刷新原生状态',
-            detail: '上下文与订阅额度',
+            title: 'Обновить исходное состояние',
+            detail: 'Контекст и подписные кредиты',
             disabled: controlsDisabled || refreshing,
             run: () => {
               setSlashOpen(false);
@@ -251,7 +251,7 @@ export default function Composer({
   return (
     <div className="composer-area">
       {menuShown && (
-        <div className="slash-menu" role="listbox" aria-label="会话命令" ref={menu}>
+        <div className="slash-menu" role="listbox" aria-label={'команда сессии'} ref={menu}>
           {items.map((item, index) => (
             <button
               key={item.key}
@@ -277,7 +277,7 @@ export default function Composer({
         <button
           type="button"
           className="chip quiet"
-          aria-label="会话所在的项目"
+          aria-label={'Проект, в котором находится сессия'}
           aria-haspopup="menu"
           title={session.projectPath}
           disabled={!chooseProject}
@@ -287,10 +287,10 @@ export default function Composer({
           }}
         >
           <Folder />
-          <span>{projectName ?? '普通会话'}</span>
+          <span>{projectName ?? 'Сессия без проекта'}</span>
         </button>
         {branch && (
-          <span className="chip quiet" title="项目当前所在的 git 分支">
+          <span className="chip quiet" title={'Ветка git, в которой сейчас находится проект.'}>
             <GitBranch />
             <span>{branch}</span>
           </span>
@@ -321,8 +321,8 @@ export default function Composer({
           windows={isWindowsPath(session.projectPath)}
           placeholder={
             session.activeRun?.surface === 'terminal'
-              ? '会话在终端中打开，关闭终端后可以在这里接着聊'
-              : '随心输入…'
+              ? 'Разговор открывается в терминале. После закрытия терминала вы можете продолжить общение здесь.'
+              : 'Входите как хотите…'
           }
           value={draft}
           disabled={inputDisabled}
@@ -373,7 +373,7 @@ export default function Composer({
         <div className="composer-toolbar" ref={toolbar}>
           {window.desktop && (
             <IconButton
-              title="添加文件：把文件的路径放进消息"
+              title={'Добавить файл: укажите путь к файлу в сообщение.'}
               className="attach-button"
               disabled={inputDisabled}
               onClick={() => void window.desktop!.chooseFiles().then(attach)}
@@ -383,18 +383,18 @@ export default function Composer({
           )}
           {!native ? (
             <label className="scenario-label">
-              场景
+              {'сцена'}
               <select
-                aria-label="模拟场景"
+                aria-label={'Сценарий моделирования'}
                 value={scenario}
                 onChange={(event) => setScenario(event.target.value as Scenario)}
                 disabled={!!session.activeRun || busy}
               >
-                <option value="chat">对话</option>
-                <option value="tool">工具审批</option>
-                <option value="question">提问</option>
-                <option value="plan">计划</option>
-                <option value="error">上游错误</option>
+                <option value="chat">{'диалог'}</option>
+                <option value="tool">{'Одобрение инструмента'}</option>
+                <option value="question">{'Задать вопрос'}</option>
+                <option value="plan">{'план'}</option>
+                <option value="error">{'ошибка восходящего потока'}</option>
               </select>
             </label>
           ) : (
@@ -426,7 +426,7 @@ export default function Composer({
             session.activeRun.waiting !== 'background' &&
             session.activeRun.surface !== 'terminal' && (
               <IconButton
-                title="停止运行"
+                title={'перестань бежать'}
                 className="stop-button"
                 disabled={!connected || !ownsRun || busy}
                 onClick={stop}
@@ -435,7 +435,11 @@ export default function Composer({
               </IconButton>
             )}
           {resume && !draft.trim() ? (
-            <IconButton title="接着上一轮继续" className="send-button" onClick={resume}>
+            <IconButton
+              title={'Продолжить предыдущий раунд'}
+              className="send-button"
+              onClick={resume}
+            >
               <Play />
             </IconButton>
           ) : (
@@ -443,8 +447,12 @@ export default function Composer({
               <button
                 type="submit"
                 className="icon-button send-button"
-                aria-label="发送消息"
-                title={tooLong ? `消息超过 ${messageLimit} 字，删减后再发送` : '发送消息'}
+                aria-label={'Отправить сообщение'}
+                title={
+                  tooLong
+                    ? `Сообщение превышает ${messageLimit} слов, пожалуйста, удалите его перед отправкой.`
+                    : 'Отправить сообщение'
+                }
                 disabled={!draft.trim() || tooLong || inputDisabled}
               >
                 <ArrowUp />

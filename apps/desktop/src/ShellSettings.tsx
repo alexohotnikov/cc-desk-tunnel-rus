@@ -23,17 +23,18 @@ export default function ShellSettings({
     try {
       await client.request({ type: 'device.shell', shell });
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : '保存失败。');
+      setFailure(error instanceof Error ? error.message : 'Сохранить не удалось.');
     } finally {
       setSaving(false);
     }
   }
   return (
     <>
-      <h2 className="page-heading">脚本用哪种 Shell</h2>
+      <h2 className="page-heading">{'Какую оболочку использовать для скрипта?'}</h2>
       <p className="muted page-section-note">
-        PowerShell 7 随客户端自带；装了 Git for Windows 还能用 Git
-        Bash。改动从每个会话的下一条消息起生效。
+        {
+          'PowerShell7 поставляется вместе с клиентом; вы также можете использовать Git Bash после установки Git для Windows. Изменения вступают в силу со следующего сообщения в каждом сессии.'
+        }
       </p>
       {failure && (
         <p className="error-text" role="alert">
@@ -52,7 +53,7 @@ export default function ShellSettings({
             <option value="">{shellField.unset}</option>
             {shellField.options.map(([shell, name]) => (
               <option key={shell} value={shell} disabled={!has(shell)}>
-                {has(shell) ? name : `${name}（未检测到）`}
+                {has(shell) ? name : `${name}(не обнаружен)`}
               </option>
             ))}
           </select>

@@ -90,7 +90,7 @@ export default function ConversationFind({
     <div
       className="conversation-find"
       role="search"
-      aria-label="对话内查找"
+      aria-label={'Найти в разговоре'}
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing) return;
         if (event.key === 'Escape') {
@@ -105,26 +105,26 @@ export default function ConversationFind({
     >
       <input
         ref={input}
-        aria-label="查找对话内容"
+        aria-label={'Найти содержание разговора'}
         value={query}
-        placeholder="查找对话内容"
+        placeholder={'Найти содержание разговора'}
         onChange={(event) => change(event.target.value)}
       />
       <span className="find-count" role="status">
         {result.index} / {result.count}
-        {partial ? '（仅已加载部分）' : ''}
+        {partial ? '(Только загруженная часть)' : ''}
       </span>
       <IconButton
-        title="上一个匹配（Shift+Enter）"
+        title={'Предыдущий матч (Shift+Enter)'}
         disabled={!result.count}
         onClick={() => move(-1)}
       >
         <ArrowUp />
       </IconButton>
-      <IconButton title="下一个匹配（Enter）" disabled={!result.count} onClick={() => move(1)}>
+      <IconButton title={'Следующий матч (Ввод)'} disabled={!result.count} onClick={() => move(1)}>
         <ArrowDown />
       </IconButton>
-      <IconButton title="关闭查找（Esc）" onClick={close}>
+      <IconButton title={'Закрыть поиск (Esc)'} onClick={close}>
         <X />
       </IconButton>
     </div>

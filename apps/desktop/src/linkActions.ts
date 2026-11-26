@@ -9,14 +9,15 @@ export async function followLink(link: Link, tell: Tell) {
     if (link.kind === 'web') {
       if (window.desktop) await window.desktop.openLink(link.url);
       else window.open(link.url, '_blank', 'noopener,noreferrer');
-    } else if (link.kind === 'elsewhere') tell(`${link.reason}右键可复制路径。`);
+    } else if (link.kind === 'elsewhere')
+      tell(`Щелкните правой кнопкой мыши ${link.reason}, чтобы скопировать путь.`);
     else {
       const { line, column } = link;
       const said = await window.desktop!.actOnPath('open', link.path, { line, column });
       if (said) tell(said);
     }
   } catch {
-    tell('没能打开这个链接。');
+    tell('Не удалось открыть эту ссылку.');
   }
 }
 
@@ -28,11 +29,11 @@ export async function linkMenu(
   if (link.kind === 'web')
     return {
       items: [
-        { label: '打开链接', run: () => void followLink(link, tell) },
-        { label: '复制链接', run: () => copy(link.url) },
+        { label: 'открыть ссылку', run: () => void followLink(link, tell) },
+        { label: 'Копировать ссылку', run: () => copy(link.url) },
       ],
     };
-  const copyPath: MenuItem = { label: '复制路径', run: () => copy(link.path) };
+  const copyPath: MenuItem = { label: 'копировать путь', run: () => copy(link.path) };
   if (link.kind === 'elsewhere') return { heading: link.reason, items: [copyPath] };
   const desktop = window.desktop!;
   const info = await desktop.inspectPath(link.path);
@@ -41,36 +42,41 @@ export async function linkMenu(
       .actOnPath(action, link.path, { line: link.line, column: link.column, editor })
       .then(
         (said) => said && tell(said),
-        () => tell('操作失败，请重试。'),
+        () => tell('Операция не удалась, попробуйте еще раз.'),
       );
-  const reveal: MenuItem = { label: '在文件夹中显示', run: act('reveal') };
-  if (info.kind === 'missing') return { heading: '本机找不到这个路径', items: [copyPath] };
+  const reveal: MenuItem = { label: 'показать в папке', run: act('reveal') };
+  if (info.kind === 'missing')
+    return { heading: 'Эта машина не может найти этот путь', items: [copyPath] };
   if (info.kind === 'directory')
     return {
-      heading: info.runs ? '它会运行程序，不直接打开' : undefined,
-      items: [...(info.runs ? [] : [{ label: '打开文件夹', run: act('open') }]), reveal, copyPath],
+      heading: info.runs ? 'Он запустит программу, не открывая ее напрямую.' : undefined,
+      items: [
+        ...(info.runs ? [] : [{ label: 'открыть папку', run: act('open') }]),
+        reveal,
+        copyPath,
+      ],
     };
-  const at = link.line ? `（第 ${link.line} 行）` : '';
+  const at = link.line ? `(строка ${link.line})` : '';
   // "打开" goes to the editor when there is a line to go to, so the default application is then a choice of its own.
   const items: MenuItem[] = [
-    ...(info.runs ? [] : [{ label: '打开', run: act('open') }]),
+    ...(info.runs ? [] : [{ label: 'Открыть', run: act('open') }]),
     ...info.editors.map((editor) => ({
-      label: `用 ${editor.name} 打开${at}`,
+      label: `Откройте ${at} с помощью ${editor.name}.`,
       run: act('editor', editor.scheme),
     })),
     ...(!info.runs && link.line && info.editors.length
-      ? [{ label: '用默认应用打开', run: act('default') }]
+      ? [{ label: 'Открыть с помощью приложения по умолчанию', run: act('default') }]
       : []),
-    ...(!info.runs && info.openWith ? [{ label: '打开方式…', run: act('with') }] : []),
+    ...(!info.runs && info.openWith ? [{ label: 'Открыть с…', run: act('with') }] : []),
   ];
   return {
-    heading: info.runs ? '它会运行程序，不直接打开' : undefined,
+    heading: info.runs ? 'Он запустит программу, не открывая ее напрямую.' : undefined,
     items: [
       ...items,
       { ...reveal, separated: items.length > 0 },
       copyPath,
-      { label: '复制内容', run: act('content') },
-      { label: '另存为…', run: act('save') },
+      { label: 'Копировать контент', run: act('content') },
+      { label: 'Сохранить как…', run: act('save') },
     ],
   };
 }

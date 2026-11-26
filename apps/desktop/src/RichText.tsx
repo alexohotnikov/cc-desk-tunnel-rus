@@ -30,7 +30,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
       {picture ? (
         <img
           className="code-picture"
-          alt="SVG 图像"
+          alt={'SVG-изображения'}
           src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
           onError={() => setShown('broken')}
         />
@@ -45,10 +45,13 @@ function CodeBlock({ children }: { children?: ReactNode }) {
             onClick={() => setShown(picture ? 'source' : 'picture')}
           >
             {picture ? <Code /> : <Image />}
-            <span>{picture ? '查看源码' : '查看图像'}</span>
+            <span>{picture ? 'Посмотреть исходный код' : 'Посмотреть изображение'}</span>
           </button>
         )}
-        <CopyButton text={() => svg ?? block.current?.textContent ?? ''} label="复制代码" />
+        <CopyButton
+          text={() => svg ?? block.current?.textContent ?? ''}
+          label={'Скопировать код'}
+        />
       </span>
     </div>
   );
@@ -71,7 +74,7 @@ function Figure({ src, alt }: { src: string; alt: string }) {
   return (
     <a className="picture-link" href={src} data-link={src || undefined}>
       <Image />
-      {alt || '图片'}
+      {alt || 'картинки'}
     </a>
   );
 }

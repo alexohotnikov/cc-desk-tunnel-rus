@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readlinkSync, rmSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { _electron } from '@playwright/test';
 
@@ -15,7 +15,7 @@ const mac = process.platform === 'darwin';
 if (process.platform === 'win32' || !process.argv[2] || mac !== process.argv[2].endsWith('.app'))
   throw new Error('Usage: node scripts/smoke-posix-package.mjs <application> [arguments]');
 const executable = mac
-  ? join(resolve(process.argv[2]), 'Contents/MacOS/CC Desk Tunnel')
+  ? join(resolve(process.argv[2]), 'Contents/MacOS', basename(process.argv[2], '.app'))
   : resolve(process.argv[2]);
 const archive = join(dirname(executable), mac ? '../Resources/app.asar' : 'resources/app.asar');
 // The shell each system gives its users: the script host has to work with both.
@@ -48,7 +48,7 @@ try {
   const errors = [];
   const page = await application.firstWindow();
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.getByRole('heading', { name: '连接代理服务', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Подключение к серверу', exact: true }).waitFor();
   assert.equal(await application.evaluate(({ app }) => app.isPackaged), true);
   assert.equal(await page.evaluate(() => window.desktop.platform), process.platform);
   execFileSync(

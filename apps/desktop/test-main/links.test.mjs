@@ -54,12 +54,15 @@ test('paths are read as Markdown passed them on, with a line and column at the e
 
 test('a path this window cannot open says why', () => {
   // On a Windows project, a POSIX path is one on the service.
-  assert.match(linkTarget('/data/state/x.txt', windows).reason, /服务端/);
+  assert.match(linkTarget('/data/state/x.txt', windows).reason, /сервере/);
   assert.match(linkTarget('C:%5Cx', mac).reason, /Windows/);
-  assert.match(linkTarget('file://server/share/a.txt', windows).reason, /网络共享/);
-  assert.match(linkTarget('~/notes.md', windows).reason, /不完整/);
-  assert.match(linkTarget('src/a.ts', { ...windows, here: false }).reason, /另一台电脑/);
-  assert.match(linkTarget('src/a.ts', { ...windows, here: false, browser: true }).reason, /浏览器/);
+  assert.match(linkTarget('file://server/share/a.txt', windows).reason, /сетев/);
+  assert.match(linkTarget('~/notes.md', windows).reason, /неполный/);
+  assert.match(linkTarget('src/a.ts', { ...windows, here: false }).reason, /другом компьютере/);
+  assert.match(
+    linkTarget('src/a.ts', { ...windows, here: false, browser: true }).reason,
+    /браузер/,
+  );
   // On a Mac, whether a POSIX path is the service's is for the desktop to find out.
   assert.equal(linkTarget('/data/state/x.txt', mac).kind, 'path');
 });
@@ -78,7 +81,7 @@ test('pictures a tool looked at are taken out of its output', () => {
     text: 'Read 1 image',
     pictures: [{ type: 'image/png', data }],
   });
-  assert.equal(pictureNote({ type: 'image/png', data }), '[图片 image/png · 1 KB]');
+  assert.equal(pictureNote({ type: 'image/png', data }), '[Изображение image/png· 1 КБ]');
   // Anything else is output as it is.
   assert.equal(toolPictures('["image"]'), null);
   assert.equal(toolPictures('plain "image" text'), null);

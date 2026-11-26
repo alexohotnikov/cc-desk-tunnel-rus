@@ -13,7 +13,7 @@ export function PictureDialog({
   onClose: () => void;
 }) {
   return createPortal(
-    <Modal title={alt || '图片'} onClose={onClose}>
+    <Modal title={alt || 'картинки'} onClose={onClose}>
       <div className="picture-view" onContextMenu={(event) => event.stopPropagation()}>
         <img src={src} alt={alt} />
       </div>
@@ -28,7 +28,7 @@ export function Picture({
   src,
   alt,
   link,
-  title = '点击放大',
+  title = 'Нажмите, чтобы увеличить',
   onError,
 }: {
   src: string;

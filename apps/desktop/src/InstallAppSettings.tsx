@@ -56,9 +56,14 @@ export default function InstallAppSettings() {
     if (composing) return;
     const parsedName = webAppNameSchema.safeParse(next.name.trim() || defaultName);
     const parsedLabel = webAppBadgeSchema.safeParse(next.label);
-    if (!parsedName.success) return setError('应用名称须为 1–40 个字符，不含控制字符。');
+    if (!parsedName.success)
+      return setError(
+        'Имена приложений должны иметь длину от 1 до 40 символов, за исключением управляющих символов.',
+      );
     if (next.badge && next.label.trim() && !parsedLabel.success)
-      return setError('角标内容须为 1–3 个字符，不含控制字符。');
+      return setError(
+        'Содержание субтитров должно состоять из 1–3 символов, исключая управляющие символы.',
+      );
     const settings = { ...next, name: parsedName.data, label: parsedLabel.data ?? '' };
     try {
       localStorage.setItem(storageKey, JSON.stringify(settings));
@@ -67,16 +72,21 @@ export default function InstallAppSettings() {
       url.hash = location.hash === '#install' ? '' : location.hash;
       history.replaceState(history.state, '', url);
     } catch {
-      setError('保存失败，请检查浏览器是否允许本地存储。');
+      setError(
+        'Не удалось сохранить данные. Проверьте, поддерживает ли ваш браузер локальное хранилище.',
+      );
     }
   }
   return (
-    <Page title="手机应用" intro="从浏览器菜单选择“添加至手机”或“添加到主屏幕”。">
+    <Page
+      title={'Приложение для телефона'}
+      intro={'В меню браузера выберите «Добавить в телефон» или «Добавить на главный экран».'}
+    >
       <div className="card">
-        <Row title="应用名称">
+        <Row title={'Имя приложения'}>
           <input
             className="setting-name"
-            aria-label="应用名称"
+            aria-label={'Имя приложения'}
             maxLength={40}
             placeholder={defaultName}
             value={value.name}
@@ -86,19 +96,19 @@ export default function InstallAppSettings() {
             onCompositionEnd={(event) => change({ name: event.currentTarget.value })}
           />
         </Row>
-        <Row title="图标右上角显示角标">
+        <Row title={'В правом верхнем углу значка отображается угловой знак.'}>
           <Switch
-            label="图标右上角显示角标"
+            label={'В правом верхнем углу значка отображается угловой знак.'}
             checked={value.badge}
             onChange={(badge) => change({ badge })}
           />
         </Row>
         {value.badge && (
-          <Row title="角标内容">
+          <Row title={'Содержание субтитров'}>
             <input
               className="setting-name"
-              aria-label="角标内容"
-              placeholder="最多 3 个字符"
+              aria-label={'Содержание субтитров'}
+              placeholder={'Максимум 3 символа'}
               value={value.label}
               onChange={(event) => {
                 const composing = (event.nativeEvent as InputEvent).isComposing;

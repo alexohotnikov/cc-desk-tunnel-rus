@@ -96,7 +96,12 @@ export function useNotifications(client: ProxyClient, viewing: () => string | nu
             waiting(session);
           // Claude's turn is over once only background tasks go on; their ending without another turn is no news.
           if (now?.waiting === 'background' && before && before.waiting !== 'background')
-            push({ kind: 'done', title: '任务完成', body: session.title, sessionId: session.id });
+            push({
+              kind: 'done',
+              title: 'Задача завершена',
+              body: session.title,
+              sessionId: session.id,
+            });
           if (before && !now && before.waiting !== 'background') ended(session, before.id);
         }
       previous = runs;
@@ -108,7 +113,7 @@ export function useNotifications(client: ProxyClient, viewing: () => string | nu
       const question = session.activeRun?.waiting === 'question';
       push({
         kind: question ? 'question' : 'approval',
-        title: question ? 'Claude 有问题要问你' : '等待审批',
+        title: question ? 'Claude У меня к вам вопрос' : 'Ожидает подтверждения',
         body: session.title,
         sessionId: session.id,
       });
@@ -126,11 +131,17 @@ export function useNotifications(client: ProxyClient, viewing: () => string | nu
         if (outcome === 'failed' || error)
           push({
             kind: 'failed',
-            title: '任务失败',
+            title: 'Ошибка выполнения задачи',
             body: `${session.title}${error?.type === 'run.error' ? `：${error.message}` : ''}`,
             sessionId: session.id,
           });
-        else push({ kind: 'done', title: '任务完成', body: session.title, sessionId: session.id });
+        else
+          push({
+            kind: 'done',
+            title: 'Задача завершена',
+            body: session.title,
+            sessionId: session.id,
+          });
       });
     inspect();
     return client.subscribe(inspect);

@@ -39,7 +39,11 @@ export function probeService({ url, fingerprint, token, deviceName }, options = 
         fingerprint &&
         !certificateMatches(remote._socket.getPeerCertificate().fingerprint256, fingerprint)
       )
-        end({ status: 'failed', error: '服务证书指纹不匹配；未发送服务凭据。' });
+        end({
+          status: 'failed',
+          error:
+            'Отпечатки сертификатов службы не совпадают; учетные данные службы не были отправлены.',
+        });
       else
         remote.send(
           JSON.stringify({ type: 'auth', protocolVersion: PROTOCOL_VERSION, token, deviceName }),
@@ -65,7 +69,7 @@ export function probeService({ url, fingerprint, token, deviceName }, options = 
             : null,
         });
       else if (message.type === 'connection.error')
-        end({ status: 'failed', error: message.message ?? '服务端拒绝了连接。' });
+        end({ status: 'failed', error: message.message ?? 'Сервер отказал в соединении.' });
     });
     remote.on('close', () => end({ status: 'unreachable' }));
     remote.on('error', () => end({ status: 'unreachable' }));
@@ -82,7 +86,7 @@ export function upgradeService(
   if (!protocolVersion)
     return Promise.reject(
       new Error(
-        `服务端 ${service} 太旧，请在服务器上重新运行安装命令升级（见项目 README 的“快速开始”）。`,
+        `Сервер ${service} слишком старый. Пожалуйста, повторно запустите команду установки на сервере для обновления (см. «Быстрый старт» в README проекта).`,
       ),
     );
   const address = new URL(url);
@@ -99,7 +103,9 @@ export function upgradeService(
         fingerprint &&
         !certificateMatches(remote._socket.getPeerCertificate().fingerprint256, fingerprint)
       )
-        end('服务证书指纹不匹配；未发送服务凭据。');
+        end(
+          'Отпечатки сертификатов службы не совпадают; учетные данные службы не были отправлены.',
+        );
       else remote.send(JSON.stringify({ type: 'auth', protocolVersion, token, deviceName }));
     });
     // Read as plain JSON: the frames are those of an older release.
@@ -107,7 +113,7 @@ export function upgradeService(
       const message = JSON.parse(raw.toString('utf8'));
       if (message.type === 'connection.error' || (message.type === 'response' && !message.ok))
         end(
-          message.message ?? '服务端拒绝了升级。',
+          message.message ?? 'Сервер отклонил обновление.',
           undefined,
           message.code === 'native_busy' ? 'busy' : undefined,
         );
@@ -125,22 +131,26 @@ export function upgradeService(
                     version: message.latest,
                     ...(force ? { force: true } : {}),
                   })
-                : end('没有升级服务端。', undefined, 'declined'),
+                : end('Сервер не был обновлен.', undefined, 'declined'),
             (error) => end(error.message, undefined, 'declined'),
           );
         else if (message.state === 'restarting') end(null, message.latest);
-        else if (message.state === 'failed') end(message.detail ?? '服务端升级失败。');
+        else if (message.state === 'failed') end(message.detail ?? 'Не удалось обновить сервер.');
         else if (message.state === 'manual')
           end(
-            `服务端 ${message.latest} 需要更新镜像，请在服务器上执行 sudo cc-desk-tunnel upgrade；没有这个命令的旧部署重新运行安装命令即可。`,
+            `Серверу ${message.latest} требуется обновление образа. Выполни на сервере sudo cc-desk-tunnel upgrade. Если в старой установке этой команды нет, повторно запусти установщик.`,
             undefined,
             'manual',
           );
         else if (message.state === 'idle')
-          end('服务端没有找到更新的正式版本。', undefined, 'current');
+          end('На сервере не обнаружено обновленной официальной версии.', undefined, 'current');
       }
     });
-    remote.on('close', () => end('与服务端的连接断开了；稍后重新连接，查看它是否已经升级。'));
-    remote.on('error', (error) => end(`连不上服务端：${error.message}`));
+    remote.on('close', () =>
+      end(
+        'Соединение с сервером потеряно; подключитесь позже, чтобы проверить, было ли оно обновлено.',
+      ),
+    );
+    remote.on('error', (error) => end(`Невозможно подключиться к серверу: ${error.message}.`));
   });
 }

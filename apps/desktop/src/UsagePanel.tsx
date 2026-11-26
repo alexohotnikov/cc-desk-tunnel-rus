@@ -7,20 +7,21 @@ import { ModelBreakdown, TokenTrend, cacheHitRate, percent } from './UsageCharts
 
 const pageSize = 50;
 const quotaNames: Record<string, string | undefined> = {
-  five_hour: '5 小时额度',
-  seven_day: '每周额度',
-  seven_day_opus: 'Opus 每周额度',
-  seven_day_sonnet: 'Sonnet 每周额度',
-  seven_day_oauth_apps: '应用每周额度',
+  five_hour: 'квота 5 часов',
+  seven_day: 'Еженедельная квота',
+  seven_day_opus: 'Еженедельная квота Опуса',
+  seven_day_sonnet: 'Еженедельная квота Сонета',
+  seven_day_oauth_apps: 'Применить еженедельную квоту',
   // Read from a long-lived token's replies, which do not name the models it counts.
-  seven_day_overage_included: '按模型计的每周额度',
+  seven_day_overage_included: 'Еженедельный кредит по модели',
 };
 // The service names a per-model weekly window `seven_day:<model>`, as the account's plan reports it.
 export const quotaName = (name: string) =>
-  quotaNames[name] ?? (name.startsWith('seven_day:') ? `${name.slice(10)} 每周额度` : undefined);
-const compact = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 });
+  quotaNames[name] ??
+  (name.startsWith('seven_day:') ? `${name.slice(10)} еженедельная квота` : undefined);
+const compact = new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumFractionDigits: 1 });
 export const tokens = (value: number) =>
-  value < 10000 ? value.toLocaleString('zh-CN') : compact.format(value);
+  value < 10000 ? value.toLocaleString('ru-RU') : compact.format(value);
 export const dollars = (value: number) =>
   `$${value >= 100 ? value.toFixed(0) : value >= 1 ? value.toFixed(2) : value.toFixed(value >= 0.01 || value === 0 ? 2 : 4)}`;
 export const seconds = (ms: number | null) =>
@@ -33,13 +34,17 @@ const total = (item: {
 }) => item.inputTokens + item.outputTokens + item.cacheReadTokens + item.cacheCreationTokens;
 const hour = 3600_000;
 const presets = [
-  ['today', '今日'],
-  ['24h', '24 小时'],
-  ['7d', '7 天'],
-  ['30d', '30 天'],
-  ['custom', '自定义'],
+  ['today', 'сегодня'],
+  ['24h', '24 часа'],
+  ['7d', '7 дней'],
+  ['30d', '30 дней'],
+  ['custom', 'Настроить'],
 ] as const;
-const measures = { costUsd: '等价费用', tokens: 'Token', requests: '请求数' } as const;
+const measures = {
+  costUsd: 'Эквивалентная плата',
+  tokens: 'Token',
+  requests: 'Количество запросов',
+} as const;
 type Measure = keyof typeof measures;
 const localInput = (date: Date) =>
   new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
@@ -112,7 +117,7 @@ export default function UsagePanel({
         setPage(result);
         setIndex(index);
       } catch (error) {
-        setError(error instanceof Error ? error.message : '读取失败。');
+        setError(error instanceof Error ? error.message : 'Прочитать не удалось.');
       } finally {
         setLoading(false);
       }
@@ -150,10 +155,10 @@ export default function UsagePanel({
       ? dollars(value)
       : measure === 'tokens'
         ? tokens(value)
-        : value.toLocaleString('zh-CN');
+        : value.toLocaleString('ru-RU');
   const bucketLabel = (at: string) =>
     new Date(at).toLocaleString(
-      'zh-CN',
+      'ru-RU',
       range.bucketMinutes >= 1440
         ? { month: 'numeric', day: 'numeric' }
         : { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' },
@@ -161,23 +166,29 @@ export default function UsagePanel({
   const totals = page?.totals;
   const pages = Math.max(Math.ceil((totals?.requests ?? 0) / pageSize), 1);
   return (
-    <section className="account-page" aria-label="调用日志">
+    <section className="account-page" aria-label={'Журнал запросов'}>
       <header className="account-heading">
-        <IconButton title="返回账号" onClick={back}>
+        <IconButton title={'Вернуться в аккаунт'} onClick={back}>
           <ArrowLeft />
         </IconButton>
-        <h1>调用日志</h1>
-        <IconButton title="刷新调用日志" disabled={loading} onClick={() => setLoadedAt(Date.now())}>
+        <h1>{'Журнал запросов'}</h1>
+        <IconButton
+          title={'Обновить журнал вызовов'}
+          disabled={loading}
+          onClick={() => setLoadedAt(Date.now())}
+        >
           <RefreshCw className={loading ? 'spinning' : ''} />
         </IconButton>
       </header>
       <div className="account-body usage-body">
         <div className="usage-filters">
-          <div className="segmented" role="group" aria-label="时间范围">
+          <div className="segmented" role="group" aria-label={'временной диапазон'}>
             {[
               ...(summary?.windows
                 .filter((window) => quotaName(window.name))
-                .map((window) => [window.name, `本期${quotaName(window.name)}`] as const) ?? []),
+                .map(
+                  (window) => [window.name, `Эта проблема ${quotaName(window.name)}`] as const,
+                ) ?? []),
               ...presets,
             ].map(([value, label]) => (
               <button
@@ -194,11 +205,11 @@ export default function UsagePanel({
             ))}
           </div>
           <select
-            aria-label="模型"
+            aria-label={'Модель'}
             value={model}
             onChange={(event) => setModel(event.target.value)}
           >
-            <option value="">全部模型</option>
+            <option value="">{'Все модели'}</option>
             {[...new Set([...(page?.models ?? []), ...(model ? [model] : [])])].map((name) => (
               <option key={name} value={name}>
                 {name}
@@ -209,15 +220,15 @@ export default function UsagePanel({
             <div className="usage-custom">
               <input
                 type="datetime-local"
-                aria-label="开始时间"
+                aria-label={'время начала'}
                 value={customFrom}
                 max={customTo}
                 onChange={(event) => setCustomFrom(event.target.value)}
               />
-              <span>至</span>
+              <span>{'чтобы'}</span>
               <input
                 type="datetime-local"
-                aria-label="结束时间"
+                aria-label={'время окончания'}
                 value={customTo}
                 min={customFrom}
                 onChange={(event) => setCustomTo(event.target.value)}
@@ -232,40 +243,42 @@ export default function UsagePanel({
         )}
         <div className="usage-tiles">
           <div>
-            <span>请求数</span>
-            <strong>{totals ? totals.requests.toLocaleString('zh-CN') : '—'}</strong>
+            <span>{'Количество запросов'}</span>
+            <strong>{totals ? totals.requests.toLocaleString('ru-RU') : '—'}</strong>
           </div>
           <div
             title={
               totals
-                ? `输入 ${totals.inputTokens.toLocaleString()} · 输出 ${totals.outputTokens.toLocaleString()} · 缓存读取 ${totals.cacheReadTokens.toLocaleString()} · 缓存写入 ${totals.cacheCreationTokens.toLocaleString()}`
+                ? `Ввод ${totals.inputTokens.toLocaleString()}· Выход ${totals.outputTokens.toLocaleString()}· Чтение кэша ${totals.cacheReadTokens.toLocaleString()}· Запись кэша ${totals.cacheCreationTokens.toLocaleString()}`
                 : undefined
             }
           >
-            <span>总 Token</span>
+            <span>{'Всего токенов'}</span>
             <strong>{totals ? tokens(total(totals)) : '—'}</strong>
             <small>
               {totals
-                ? `输入 ${tokens(totals.inputTokens)} · 输出 ${tokens(totals.outputTokens)} · 缓存 ${tokens(totals.cacheReadTokens + totals.cacheCreationTokens)}`
+                ? `Вход ${tokens(totals.inputTokens)}· Выход ${tokens(totals.outputTokens)}· Буфер ${tokens(totals.cacheReadTokens + totals.cacheCreationTokens)}`
                 : ''}
             </small>
           </div>
-          <div title="缓存读取 ÷（输入 + 缓存读取 + 缓存写入）">
-            <span>缓存命中率</span>
+          <div title={'кэшированное чтение ÷ (ввод + кэшированное чтение + кэшированная запись)'}>
+            <span>{'Скорость попадания в кэш'}</span>
             <strong>{percent(totals ? cacheHitRate(totals) : null)}</strong>
-            <small>{totals ? `读取 ${tokens(totals.cacheReadTokens)}` : ''}</small>
+            <small>{totals ? `Читать ${tokens(totals.cacheReadTokens)}` : ''}</small>
           </div>
           <div>
-            <span>等价 API 费用</span>
+            <span>{'Эквивалент комиссии API'}</span>
             <strong>{totals ? dollars(totals.costUsd) : '—'}</strong>
-            <small>官方 CLI 按 API 价格估算，非订阅账单</small>
+            <small>
+              {'Официальная оценка цены CLI на основе API, счета за отсутствие подписки.'}
+            </small>
           </div>
           <div>
-            <span>平均首字延迟</span>
+            <span>{'средняя задержка первого слова'}</span>
             <strong>{seconds(totals?.ttftMs ?? null)}</strong>
           </div>
           <div>
-            <span>平均输出速度</span>
+            <span>{'средняя выходная скорость'}</span>
             <strong>
               {totals?.outputPerSecond != null ? `${totals.outputPerSecond.toFixed(1)} tok/s` : '—'}
             </strong>
@@ -275,13 +288,13 @@ export default function UsagePanel({
           <figcaption>
             <span>
               {range.bucketMinutes >= 1440
-                ? '每日'
+                ? 'ежедневно'
                 : range.bucketMinutes === 60
-                  ? '每小时'
-                  : '每 30 分钟'}
+                  ? 'ежечасно'
+                  : 'каждые 30 минут'}
               {measures[measure]}
             </span>
-            <div className="segmented" role="group" aria-label="图表指标">
+            <div className="segmented" role="group" aria-label={'Индикаторы графика'}>
               {(Object.keys(measures) as Measure[]).map((key) => (
                 <button
                   type="button"
@@ -323,7 +336,10 @@ export default function UsagePanel({
                 }
               >
                 <strong>{bucketLabel(bars[hover].at)}</strong>
-                <span>{bars[hover].requests.toLocaleString('zh-CN')} 次请求</span>
+                <span>
+                  {bars[hover].requests.toLocaleString('ru-RU')}
+                  {' запросы'}
+                </span>
                 <span>{tokens(bars[hover].tokens)} tokens</span>
                 <span>{dollars(bars[hover].costUsd)}</span>
               </div>
@@ -339,21 +355,21 @@ export default function UsagePanel({
           <ModelBreakdown models={page.byModel} tokens={tokens} dollars={dollars} />
         )}
         <div className="usage-table usage-log">
-          <h2 className="usage-section">调用记录</h2>
+          <h2 className="usage-section">{'запись звонка'}</h2>
           <table>
             <thead>
               <tr>
-                <th>时间</th>
-                <th>会话</th>
-                <th>模型</th>
-                <th>输入</th>
-                <th>输出</th>
-                <th>缓存读取</th>
-                <th>缓存写入</th>
-                <th>等价费用</th>
-                <th>首字</th>
-                <th>总用时</th>
-                <th>速度</th>
+                <th>{'время'}</th>
+                <th>{'Сессия'}</th>
+                <th>{'Модель'}</th>
+                <th>{'ввод'}</th>
+                <th>{'вывод'}</th>
+                <th>{'чтение кэша'}</th>
+                <th>{'кэш записывает'}</th>
+                <th>{'Эквивалентная плата'}</th>
+                <th>{'начальное слово'}</th>
+                <th>{'общее время'}</th>
+                <th>{'скорость'}</th>
               </tr>
             </thead>
             <tbody>
@@ -365,7 +381,7 @@ export default function UsagePanel({
                 return (
                   <tr key={row.id}>
                     <td>
-                      {new Date(row.at).toLocaleString('zh-CN', {
+                      {new Date(row.at).toLocaleString('ru-RU', {
                         month: 'numeric',
                         day: 'numeric',
                         hour: '2-digit',
@@ -394,11 +410,13 @@ export default function UsagePanel({
               })}
             </tbody>
           </table>
-          {page && !page.rows.length && <p className="muted">这个范围内没有调用记录。</p>}
+          {page && !page.rows.length && (
+            <p className="muted">{'В этой области нет записей вызовов.'}</p>
+          )}
           {page && pages > 1 && (
-            <nav className="usage-pager" aria-label="调用记录翻页">
+            <nav className="usage-pager" aria-label={'Перелистывание страницы записи разговора'}>
               <IconButton
-                title="上一页"
+                title={'Предыдущая страница'}
                 disabled={loading || index === 0}
                 onClick={() => {
                   void load(index - 1);
@@ -407,10 +425,10 @@ export default function UsagePanel({
                 <ChevronLeft />
               </IconButton>
               <label>
-                第
+                {'Нет.'}
                 <input
                   key={index}
-                  aria-label="页码"
+                  aria-label={'Номер страницы'}
                   inputMode="numeric"
                   defaultValue={index + 1}
                   disabled={loading}
@@ -424,10 +442,11 @@ export default function UsagePanel({
                     event.currentTarget.value = String(index + 1);
                   }}
                 />
-                / {pages} 页
+                / {pages}
+                {' страница'}
               </label>
               <IconButton
-                title="下一页"
+                title={'Следующая страница'}
                 disabled={loading || !page.hasMore}
                 onClick={() => {
                   void load(index + 1);
@@ -436,16 +455,22 @@ export default function UsagePanel({
                 <ChevronRight />
               </IconButton>
               <span>
-                共 {totals!.requests.toLocaleString('zh-CN')} 条，每页 {pageSize} 条
+                {'всего '}
+                {totals!.requests.toLocaleString('ru-RU')}
+                {' полоски, на страницу '}
+                {pageSize}
+                {' Статья'}
               </span>
             </nav>
           )}
         </div>
         {summary && (
           <p className="account-updated">
-            调用记录保留 {summary.retentionDays} 天
+            {'сохранение записи звонков '}
+            {summary.retentionDays}
+            {' день'}
             {summary.firstRecordAt
-              ? `，最早一条：${new Date(summary.firstRecordAt).toLocaleString('zh-CN')}`
+              ? `, самый ранний: ${new Date(summary.firstRecordAt).toLocaleString('ru-RU')}`
               : ''}
             。
           </p>

@@ -57,9 +57,9 @@ test('a service that cannot upgrade from here says why', async () => {
   assert.match(manual.message, /cc-desk-tunnel upgrade/);
   assert.equal(manual.code, 'manual');
   const idle = (await upgrade('idle')).result;
-  assert.match(idle.message, /没有找到/);
+  assert.match(idle.message, /не обнаружено/i);
   assert.equal(idle.code, 'current');
-  assert.match((await upgrade('available', '0.1.0')).result.message, /太旧/);
+  assert.match((await upgrade('available', '0.1.0')).result.message, /слишком старый/);
 });
 
 test('the install waits for a yes, and a no leaves the service as it is', async () => {

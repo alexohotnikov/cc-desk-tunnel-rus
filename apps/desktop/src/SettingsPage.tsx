@@ -68,94 +68,102 @@ export const sections: {
 }[] = [
   {
     id: 'general',
-    name: '常规',
-    group: '本机',
+    name: 'Общие',
+    group: 'Этот компьютер',
     icon: Settings,
-    words: '窗口 托盘 后台 启动 普通会话 文件夹 对话记录 缓存 占用 清理 审批 绕过权限',
+    words:
+      'Окно Панель задач Фон Старт Обычный сессия Папка разговора Запись кэша Занять Очистка Утверждение Обход разрешений',
   },
   {
     id: 'appearance',
-    name: '外观',
-    group: '本机',
+    name: 'Оформление',
+    group: 'Этот компьютер',
     icon: Palette,
-    words: '主题 深色 浅色 工作步骤 回复小结 会话栏 输入框 额度 用量 首字 速度 缓存',
+    words:
+      'Тема Темный светлый Рабочие шаги Сводка ответов Панель разговора Поле ввода Использование квоты Кэш скорости первого слова',
   },
   {
     id: 'connection',
-    name: '连接',
-    group: '本机',
+    name: 'Подключиться',
+    group: 'Этот компьютер',
     icon: Cable,
-    words: '记住凭据 自动登录 多开 多个连接 登录过的服务 备注名 窗口 服务端 等待 超时 SSH 执行通道',
+    words:
+      'Запомнить учетные данные Автоматический вход в систему Открытие нескольких подключений Служба входа в систему Примечания Тайм-аут ожидания сервера Windows SSH Канал выполнения',
   },
   {
     id: 'notifications',
-    name: '通知',
-    group: '本机',
+    name: 'Уведомления',
+    group: 'Этот компьютер',
     icon: Bell,
-    words: '提醒 完成 失败 审批 提问 定时任务 连接 提示音',
+    words:
+      'Напоминание о завершении ответа на вопрос об утверждении запланированного задания Звук подсказки о подключении',
   },
   {
     id: 'shortcuts',
-    name: '快捷键',
-    group: '本机',
+    name: 'Горячие клавиши',
+    group: 'Этот компьютер',
     icon: Keyboard,
-    words: '键盘 组合键 热键 后退 前进 侧栏 缩放',
+    words: 'Комбинации клавиш клавиатуры Горячие клавиши Назад Вперед Масштаб боковой панели',
   },
   {
     id: 'context',
-    name: '上下文与缓存',
-    group: '服务端',
+    name: 'Контекст и кеш',
+    group: 'Сервер',
     icon: Hourglass,
-    words: '自动压缩 提示缓存 过期 空闲 上下文 compact',
+    words:
+      'Автоматическое сжатие, быстрое сжатие, истечение срока действия кэша, контекст простоя, компактный',
   },
   {
     id: 'shell',
     name: 'Shell',
-    group: '服务端',
+    group: 'Сервер',
     icon: SquareTerminal,
-    words: 'PowerShell Git Bash 命令 脚本 终端 偏好',
+    words: 'PowerShellGit Bash Настройки терминала командного сценария',
   },
   {
     id: 'web',
-    name: '浏览器访问',
-    group: '服务端',
+    name: 'Доступ через браузер',
+    group: 'Сервер',
     icon: Globe,
-    words: 'Web 网页 证书 域名 两步验证 反向代理 浏览器登录',
+    words:
+      'Сертификат веб-страницы, доменное имя, двухэтапная проверка, вход в браузер через обратный прокси-сервер',
   },
   {
     id: 'account',
-    name: '账号与额度',
+    name: 'Аккаунт и лимиты',
     group: 'Claude Code',
     icon: UserRound,
-    words: '登录 退出 订阅 用量 调用日志 重置 读取额度',
+    words: 'Вход Выйти Использование подписки Журнал вызовов Сбросить квоту чтения',
   },
   {
     id: 'claude',
-    name: 'CLI 设置',
+    name: 'Настройки CLI',
     group: 'Claude Code',
     icon: SlidersHorizontal,
-    words: '自动压缩 思考 快速模式 记忆 检查点 缓存 语言 模型 备用模型 署名 工具搜索',
+    words:
+      'Автосжатие Think Fast Mode Контрольная точка памяти Кэш Языковая модель Альтернативная модель Инструмент подписи Поиск',
   },
   {
     id: 'instructions',
-    name: '全局说明',
+    name: 'Глобальные инструкции',
     group: 'Claude Code',
     icon: FileText,
-    words: 'CLAUDE.md AGENTS.md 提示词 说明',
+    words: 'CLAUDE.md AGENTS.md Слово-подсказка Описание',
   },
   {
     id: 'install',
-    name: '手机应用',
-    group: '其他',
+    name: 'Приложение для телефона',
+    group: 'Прочее',
     icon: Smartphone,
-    words: '添加至手机 安装 名称 图标 角标',
+    words: 'Добавить в телефон Установить Имя Значок Значок',
   },
   {
     id: 'about',
-    name: '关于与更新',
-    group: '其他',
+    name: 'О приложении и обновления',
+    group: 'Прочее',
     icon: Info,
-    words: '版本 升级 检查更新 项目主页 日志 排查 断开 开发者工具 控制台',
+    words:
+      'Обновление версии Проверка наличия обновлений Домашняя страница проекта Журнал Устранение неполадок Отключение консоли инструментов разработчика',
   },
 ];
 // The heading of the settings guide (help-content.ts) that tells about a page.
@@ -175,17 +183,38 @@ const pageHelp: Partial<Record<Section, string>> = {
 // What a page's settings apply to, said under its title.
 const here = (browser: boolean) =>
   browser
-    ? '只保存在这个浏览器里，只影响在这里打开的页面。'
-    : '只保存在这台电脑，只影响这个客户端。';
-const everyDevice = '保存在服务端，对所有连接到它的设备生效。';
-const thisDevice = '保存在服务端，只对这台电脑生效。';
+    ? 'Сохраняется только в этом браузере, влияет только на открытые здесь страницы.'
+    : 'Сохраняется только на этом компьютере, влияет только на этот клиент.';
+const everyDevice =
+  'Сохраненный на сервере, он вступает в силу на всех подключенных к нему устройствах.';
+const thisDevice = 'Сохраненное на сервере, оно вступит в силу только на этом компьютере.';
 const kinds: { key: NotifyKind; title: string; detail: string }[] = [
-  { key: 'done', title: '任务完成', detail: 'Claude Code 做完了一轮任务' },
-  { key: 'failed', title: '任务失败', detail: '一轮任务因错误而结束' },
-  { key: 'approval', title: '等待审批', detail: '有操作需要你允许或拒绝' },
-  { key: 'question', title: 'Claude 提问', detail: 'Claude 需要你回答问题才能继续' },
-  { key: 'schedule', title: '定时任务未发出', detail: '到点的任务发送失败或被跳过' },
-  { key: 'connection', title: '连接中断', detail: '与服务的连接意外断开' },
+  { key: 'done', title: 'Задача завершена', detail: 'Claude Code выполнил раунд заданий' },
+  {
+    key: 'failed',
+    title: 'Ошибка выполнения задачи',
+    detail: 'Раунд миссии завершен из-за ошибки',
+  },
+  {
+    key: 'approval',
+    title: 'Ожидает подтверждения',
+    detail: 'Есть операции, требующие вашего разрешения или отказа',
+  },
+  {
+    key: 'question',
+    title: 'Claude задаёт вопрос',
+    detail: 'Claude Чтобы продолжить, вам нужно ответить на вопрос.',
+  },
+  {
+    key: 'schedule',
+    title: 'Задача по расписанию не отправлена',
+    detail: 'Задача, отправленная в точку, не выполнена или была пропущена',
+  },
+  {
+    key: 'connection',
+    title: 'Соединение прервано',
+    detail: 'Соединение с сервисом неожиданно потерялось',
+  },
 ];
 
 // How much of the work behind a reply is shown is a choice of this computer's window too.
@@ -193,14 +222,16 @@ function ThemeSettings() {
   const { theme } = usePrefs();
   return (
     <>
-      <h2 className="page-heading">主题</h2>
+      <h2 className="page-heading">{'Тема'}</h2>
       <div className="card">
         <div className="setting-row stat-picks">
           <span>
-            <strong>主题</strong>
-            <small>跟随系统时随系统的浅色或深色设置切换</small>
+            <strong>{'Тема'}</strong>
+            <small>
+              {'Переключение с настройкой света или темноты системы при следовании за системой'}
+            </small>
           </span>
-          <div className="stat-chips" role="radiogroup" aria-label="主题">
+          <div className="stat-chips" role="radiogroup" aria-label={'Тема'}>
             {themes.map((entry) => (
               <button
                 type="button"
@@ -227,14 +258,14 @@ function TranscriptViewSettings() {
   const current = viewModes.find((entry) => entry.mode === view.mode) ?? viewModes[0];
   return (
     <>
-      <h2 className="page-heading">工作步骤展示</h2>
+      <h2 className="page-heading">{'Индикация рабочих этапов'}</h2>
       <div className="card">
         <div className="setting-row stat-picks">
           <span>
-            <strong>展示多少</strong>
+            <strong>{'покажи сколько'}</strong>
             <small>{current.detail}</small>
           </span>
-          <div className="stat-chips" role="radiogroup" aria-label="工作步骤展示">
+          <div className="stat-chips" role="radiogroup" aria-label={'Индикация рабочих этапов'}>
             {viewModes.map((entry) => (
               <button
                 type="button"
@@ -265,21 +296,28 @@ function SessionBarSettings() {
     .join('　　');
   return (
     <>
-      <h2 className="page-heading">会话栏</h2>
+      <h2 className="page-heading">{'Панель сессии'}</h2>
       <div className="card">
-        <Row title="显示会话栏" detail="输入框下方一行：整个会话的轮数、步数、速度和 Token 用量">
+        <Row
+          title={'Показать панель разговора'}
+          detail={
+            'Строка под полем ввода: количество раундов, шагов, скорость и использование токенов за всю сессию.'
+          }
+        >
           <Switch
-            label="显示会话栏"
+            label={'Показать панель разговора'}
             checked={sessionBar.enabled}
             onChange={(enabled) => set({ enabled })}
           />
         </Row>
         <div className="setting-row stat-picks">
           <span>
-            <strong>会话栏里显示</strong>
-            <small>{preview || '都不选时每一块只显示它的名字'}</small>
+            <strong>{'Показать в панели разговоров'}</strong>
+            <small>
+              {preview || 'Если ни один из них не выбран, каждый блок отображает только свое имя.'}
+            </small>
           </span>
-          <div className="stat-chips" role="group" aria-label="会话栏里显示">
+          <div className="stat-chips" role="group" aria-label={'Показать в панели разговоров'}>
             {sessionFields.map((field) => {
               const on = inBar(field, sessionBar.summary);
               return (
@@ -297,14 +335,14 @@ function SessionBarSettings() {
             })}
           </div>
         </div>
-        <Row title="恢复默认" detail="点开后的明细不受这里的选择影响">
+        <Row title={'Сбросить настройки'} detail={'Выбор здесь не влияет на детали после нажатия.'}>
           <button
             type="button"
             className="button"
             disabled={Object.keys(sessionBar.summary).length === 0}
             onClick={() => set({ summary: {} })}
           >
-            恢复默认
+            {'Сбросить настройки'}
           </button>
         </Row>
       </div>
@@ -319,25 +357,30 @@ function ReplyStats() {
     setPrefs((prefs) => ({ ...prefs, stats: { ...prefs.stats, ...values } }));
   return (
     <>
-      <h2 className="page-heading">回复小结</h2>
+      <h2 className="page-heading">{'Сводка ответа'}</h2>
       <div className="card">
         <Row
-          title="显示回复小结"
-          detail="每轮回复末尾一个小按钮，点开看全部明细"
+          title={'Показать сводку ответов'}
+          detail={
+            'В конце каждого раунда ответов есть небольшая кнопка. Нажмите на нее, чтобы увидеть полную информацию.'
+          }
           help="context#numbers"
         >
           <Switch
-            label="显示回复小结"
+            label={'Показать сводку ответов'}
             checked={stats.enabled}
             onChange={(enabled) => set({ enabled })}
           />
         </Row>
         <div className="setting-row stat-picks">
           <span>
-            <strong>小结里显示</strong>
-            <small>{summaryText(sampleStats, stats.summary) || '都不选时只显示“用量明细”'}</small>
+            <strong>{'Показано вкратце'}</strong>
+            <small>
+              {summaryText(sampleStats, stats.summary) ||
+                'Если ни один из них не выбран, будут отображаться только «Сведения об использовании».'}
+            </small>
           </span>
-          <div className="stat-chips" role="group" aria-label="小结里显示">
+          <div className="stat-chips" role="group" aria-label={'Показано вкратце'}>
             {statFields.map((field) => {
               const on = inSummary(field, stats.summary);
               return (
@@ -355,14 +398,14 @@ function ReplyStats() {
             })}
           </div>
         </div>
-        <Row title="恢复默认" detail="明细里的数据不受这里的选择影响">
+        <Row title={'Сбросить настройки'} detail={'Выбор здесь не повлияет на данные в деталях.'}>
           <button
             type="button"
             className="button"
             disabled={Object.keys(stats.summary).length === 0}
             onClick={() => set({ summary: {} })}
           >
-            恢复默认
+            {'Сбросить настройки'}
           </button>
         </Row>
       </div>
@@ -403,7 +446,7 @@ function Seconds({
           if (event.key === 'Enter') commit();
         }}
       />
-      秒
+      {'сек.'}
     </span>
   );
 }
@@ -437,10 +480,10 @@ function Connections() {
     );
   return (
     <>
-      <h2 className="page-heading">登录过的服务</h2>
+      <h2 className="page-heading">{'Сохранённые подключения'}</h2>
       <div className="card">
         {list
-          .map((item) => ({ ...item, label: item.label || '未保存地址的连接' }))
+          .map((item) => ({ ...item, label: item.label || 'Подключение без сохранённого адреса' }))
           .map((entry) => (
             <Row key={entry.id} title={entry.label} detail={entry.name ? entry.url : undefined}>
               {editing?.id === entry.id ? (
@@ -455,18 +498,18 @@ function Connections() {
                 >
                   <input
                     className="setting-name"
-                    aria-label="备注名"
-                    placeholder="不填则显示服务地址"
+                    aria-label={'Имя примечания'}
+                    placeholder={'Если оставить пустым, будет отображен адрес службы.'}
                     maxLength={24}
                     autoFocus
                     value={editing.name}
                     onChange={(event) => setEditing({ id: entry.id, name: event.target.value })}
                   />
                   <button type="submit" className="button">
-                    保存
+                    {'Сохранить'}
                   </button>
                   <button type="button" className="button" onClick={() => setEditing(null)}>
-                    取消
+                    {'Отмена'}
                   </button>
                 </form>
               ) : (
@@ -475,48 +518,48 @@ function Connections() {
                     <button
                       type="button"
                       className="button"
-                      aria-label={`打开 ${entry.label}`}
+                      aria-label={`Открыть ${entry.label}`}
                       onClick={() => void act(window.desktop!.openAccount(entry.id))}
                     >
-                      {entry.open ? '切换到' : '打开'}
+                      {entry.open ? 'переключиться на' : 'Открыть'}
                     </button>
                   )}
                   <button
                     type="button"
                     className="button"
-                    aria-label={`备注名 ${entry.label}`}
+                    aria-label={`Имя примечания ${entry.label}`}
                     onClick={() => setEditing({ id: entry.id, name: entry.name })}
                   >
-                    备注名
+                    {'Имя примечания'}
                   </button>
                   {!entry.current && (
                     <button
                       type="button"
                       className="button danger"
-                      aria-label={`删除 ${entry.label}`}
+                      aria-label={`Удалить ${entry.label}`}
                       onClick={() => {
                         if (
                           window.confirm(
-                            `删除“${entry.label}”的登录记录？这台电脑上为它保存的凭据、草稿和定时任务会一并删除；服务端上的会话不受影响。`,
+                            `Удалить сохранённое подключение «${entry.label}»? Его токен, черновики и задачи по расписанию на этом компьютере тоже будут удалены. Сессии на сервере сохранятся.`,
                           )
                         )
                           void act(window.desktop!.forgetAccount(entry.id));
                       }}
                     >
-                      删除
+                      {'Удалить'}
                     </button>
                   )}
                 </span>
               )}
             </Row>
           ))}
-        <Row title="新的登录窗口">
+        <Row title={'Новое окно подключения'}>
           <button
             type="button"
             className="button"
             onClick={() => void act(window.desktop!.newLoginWindow())}
           >
-            打开
+            {'Открыть'}
           </button>
         </Row>
       </div>
@@ -539,19 +582,25 @@ function HistoryCacheCard({ client }: { client: ProxyClient }) {
   const size = !stats.bytes
     ? ''
     : stats.bytes < 1024 * 1024
-      ? `约 ${Math.ceil(stats.bytes / 1024)} KB · `
+      ? `О ${Math.ceil(stats.bytes / 1024)} КБ · `
       : stats.bytes < 1024 * 1024 * 1024
-        ? `约 ${(stats.bytes / 1024 / 1024).toFixed(1)} MB · `
-        : `约 ${(stats.bytes / 1024 / 1024 / 1024).toFixed(2)} GB · `;
+        ? `О ${(stats.bytes / 1024 / 1024).toFixed(1)} МБ · `
+        : `О ${(stats.bytes / 1024 / 1024 / 1024).toFixed(2)} ГБ · `;
   return (
     <>
-      <h2 className="page-heading">对话记录</h2>
+      <h2 className="page-heading">{'История диалогов'}</h2>
       <div className="card">
-        <Row title="本机缓存" detail="读过的对话留在本机，再次打开只补新内容">
+        <Row
+          title={'Локальный кеш'}
+          detail={
+            'Прочитанная история хранится на этом компьютере. При следующем открытии загружаются только новые сообщения.'
+          }
+        >
           <span className="setting-actions">
             <span className="setting-value">
               {size}
-              {stats.sessions} 个会话
+              {stats.sessions}
+              {' разговоры'}
             </span>
             <button
               type="button"
@@ -561,7 +610,7 @@ function HistoryCacheCard({ client }: { client: ProxyClient }) {
                 read();
               }}
             >
-              清理
+              {'Очистить'}
             </button>
           </span>
         </Row>
@@ -587,18 +636,20 @@ function General({
     void window.desktop?.windowSettings().then((values) => setCloseToTray(values.closeToTray));
   }, []);
   return (
-    <Page title="常规" intro={here(browser)}>
+    <Page title={'Общие'} intro={here(browser)}>
       {window.desktop && (
         <>
-          <h2 className="page-heading">窗口</h2>
+          <h2 className="page-heading">{'Окно'}</h2>
           <div className="card">
             <Row
-              title="关闭窗口时留在后台"
-              detail="关窗口只是收到托盘，任务照常；托盘里选“退出”才结束"
+              title={'Работать в фоне после закрытия окна'}
+              detail={
+                'Закрытие окна только получает трей, а задача продолжается как обычно; оно заканчивается, когда вы выбираете "Выход" в трее.'
+              }
               help="background"
             >
               <Switch
-                label="关闭窗口时留在后台"
+                label={'Работать в фоне после закрытия окна'}
                 checked={closeToTray ?? true}
                 disabled={closeToTray === null}
                 onChange={(value) => {
@@ -608,23 +659,25 @@ function General({
               />
             </Row>
           </div>
-          <h2 className="page-heading">会话</h2>
+          <h2 className="page-heading">{'Сессия'}</h2>
           <div className="card">
             <Row
-              title="普通会话的文件夹"
+              title={'Папка для сессий без проекта'}
               detail={
                 <>
-                  不属于项目的新会话各在这里建一个文件夹；已有的不动
+                  {
+                    'Каждый новый сессия, не принадлежащий проекту, создаст здесь папку; существующие не останутся в покое.'
+                  }
                   <code className="setting-path">{workspaceRoot}</code>
                 </>
               }
             >
               <span className="setting-actions">
                 <button type="button" className="button" onClick={() => chooseWorkspace(false)}>
-                  更改
+                  {'Изменить'}
                 </button>
                 <button type="button" className="button" onClick={() => chooseWorkspace(true)}>
-                  恢复默认
+                  {'Сбросить настройки'}
                 </button>
               </span>
             </Row>
@@ -632,15 +685,17 @@ function General({
         </>
       )}
       <HistoryCacheCard client={client} />
-      <h2 className="page-heading">审批</h2>
+      <h2 className="page-heading">{'Подтверждение действий'}</h2>
       <div className="card">
         <Row
-          title="允许绕过权限"
-          detail="审批模式里多出“绕过权限”，什么都不再问。只建议在测试机上打开"
+          title={'Разрешить отключение проверок'}
+          detail={
+            'Добавляет режим «Без проверки разрешений»: действия выполняются без вопросов. Рекомендуется только на тестовом компьютере.'
+          }
           help="permissions#bypass"
         >
           <Switch
-            label="允许绕过权限"
+            label={'Разрешить отключение проверок'}
             checked={bypassPermissions}
             onChange={(value) => setPrefs((prefs) => ({ ...prefs, bypassPermissions: value }))}
           />
@@ -653,15 +708,20 @@ function General({
 function Appearance({ browser }: { browser: boolean }) {
   const { quota } = usePrefs();
   return (
-    <Page title="外观" intro={here(browser)}>
+    <Page title={'Оформление'} intro={here(browser)}>
       <ThemeSettings />
       {window.desktop && (
         <>
-          <h2 className="page-heading">输入框</h2>
+          <h2 className="page-heading">{'Поле ввода'}</h2>
           <div className="card">
-            <Row title="在输入框旁显示额度" detail="5 小时和每周额度用了多少；点它打开账号与额度">
+            <Row
+              title={'Отображение суммы рядом с полем ввода'}
+              detail={
+                'Какая часть 5-часовой и недельной квоты использована; нажмите на нее, чтобы открыть учетную запись и квоту'
+              }
+            >
               <Switch
-                label="在输入框旁显示额度"
+                label={'Отображение суммы рядом с полем ввода'}
                 checked={quota}
                 onChange={(value) => setPrefs((prefs) => ({ ...prefs, quota: value }))}
               />
@@ -685,19 +745,27 @@ function ConnectionSettings({
 }) {
   const { connection } = usePrefs();
   return (
-    <Page title="连接" intro={here(false)}>
-      <h2 className="page-heading">登录</h2>
+    <Page title={'Подключиться'} intro={here(false)}>
+      <h2 className="page-heading">{'Войти'}</h2>
       <div className="card">
-        <Row title="记住凭据" detail="服务凭据经当前系统账户加密后保存在本机">
+        <Row
+          title={'Сохранить токен'}
+          detail={
+            'Учетные данные службы шифруются текущей системной учетной записью и сохраняются локально.'
+          }
+        >
           <Switch
-            label="记住凭据"
+            label={'Сохранить токен'}
             checked={form.remember}
             onChange={(remember) => changeForm({ remember, autoLogin: remember && form.autoLogin })}
           />
         </Row>
-        <Row title="自动登录" detail="打开程序时直接登录这个服务">
+        <Row
+          title={'Подключаться автоматически'}
+          detail={'Авторизуйтесь непосредственно в этом сервисе при открытии программы'}
+        >
           <Switch
-            label="自动登录"
+            label={'Подключаться автоматически'}
             checked={form.autoLogin}
             onChange={(autoLogin) =>
               changeForm({ autoLogin, remember: autoLogin || form.remember })
@@ -706,10 +774,14 @@ function ConnectionSettings({
         </Row>
       </div>
       <Connections />
-      <SettingsHeading help="execution#waits">连接等待时间</SettingsHeading>
+      <SettingsHeading help="execution#waits">{'время ожидания соединения'}</SettingsHeading>
       <div className="card">
         {waitFields.map(({ step, title, detail }) => (
-          <Row key={step} title={title} detail={`${detail}。默认 ${connectionWaits[step]} 秒`}>
+          <Row
+            key={step}
+            title={title}
+            detail={`${detail}. По умолчанию ${connectionWaits[step]} секунд`}
+          >
             <Seconds
               label={title}
               value={connection[step]}
@@ -722,14 +794,19 @@ function ConnectionSettings({
             />
           </Row>
         ))}
-        <Row title="恢复默认" detail="下次连接时生效；连接正常时不需要改">
+        <Row
+          title={'Сбросить настройки'}
+          detail={
+            'Оно вступит в силу при следующем подключении; нет необходимости менять, когда соединение нормальное.'
+          }
+        >
           <button
             type="button"
             className="button"
             disabled={waitFields.every(({ step }) => connection[step] === connectionWaits[step])}
             onClick={() => setPrefs((prefs) => ({ ...prefs, connection: connectionWaits }))}
           >
-            恢复默认
+            {'Сбросить настройки'}
           </button>
         </Row>
       </div>
@@ -742,27 +819,39 @@ function Notices() {
     setPrefs((prefs) => ({ ...prefs, notify: { ...prefs.notify, ...values } }));
   return (
     <Page
-      title="通知"
-      intro="窗口收在托盘或不在前台时，用系统通知提醒需要你知道的事；点通知回到对应的会话。正在看的会话不会重复提醒。"
+      title={'Уведомления'}
+      intro={
+        'Когда окно закрыто в трее или не на переднем плане, используйте системные уведомления, чтобы напомнить вам о том, что вам нужно знать; щелкните уведомление, чтобы вернуться к соответствующему сессии. Разговор, который вы смотрите, не будет напоминаться повторно.'
+      }
     >
       <div className="card">
-        <Row title="开启通知" detail="关闭后既不弹出系统通知，也不记入通知列表">
+        <Row
+          title={'Включить уведомления'}
+          detail={
+            'После закрытия системные уведомления не будут появляться и записываться в список уведомлений.'
+          }
+        >
           <Switch
-            label="开启通知"
+            label={'Включить уведомления'}
             checked={notify.enabled}
             onChange={(enabled) => set({ enabled })}
           />
         </Row>
-        <Row title="提示音" detail="弹出系统通知时播放系统的通知声音">
+        <Row
+          title={'звуковой сигнал'}
+          detail={
+            'Воспроизведение звука системного уведомления при появлении системного уведомления.'
+          }
+        >
           <Switch
-            label="提示音"
+            label={'звуковой сигнал'}
             checked={notify.sound}
             disabled={!notify.enabled}
             onChange={(sound) => set({ sound })}
           />
         </Row>
       </div>
-      <h2 className="page-heading">提醒哪些事</h2>
+      <h2 className="page-heading">{'О чем стоит напомнить'}</h2>
       <div className="card">
         {kinds.map(({ key, title, detail }) => (
           <Row key={key} title={title} detail={detail}>
@@ -781,15 +870,15 @@ function Notices() {
           className="button"
           onClick={() =>
             void window.desktop!.notify({
-              title: '测试通知',
-              body: '通知工作正常。',
+              title: 'Уведомление о тестировании',
+              body: 'Уведомления работают нормально.',
               sessionId: null,
               silent: !notify.sound,
               always: true,
             })
           }
         >
-          发送一条测试通知
+          {'Отправить тестовое уведомление'}
         </button>
       )}
     </Page>
@@ -810,33 +899,33 @@ function About({
   showNotes: (version: string) => void;
 }) {
   return (
-    <Page title="关于与更新">
+    <Page title={'О приложении и обновления'}>
       <div className="card">
-        <Row title="客户端版本">
+        <Row title={'Версия клиента'}>
           <span className="setting-actions">
-            <span className="setting-value">{version || '浏览器开发入口'}</span>
+            <span className="setting-value">{version || 'Портал разработки браузеров'}</span>
             {version && (
               <button type="button" className="button" onClick={() => showNotes(version)}>
-                这一版的更新内容
+                {'Что нового в этой версии'}
               </button>
             )}
           </span>
         </Row>
-        <Row title="服务端版本">
-          <span className="setting-value">{service ?? '未知'}</span>
+        <Row title={'Версия сервера'}>
+          <span className="setting-value">{service ?? 'Неизвестно'}</span>
         </Row>
-        <Row title="运行方式">
+        <Row title={'Режим работы'}>
           <span className="setting-value">{adapterName}</span>
         </Row>
       </div>
-      <h2 className="page-heading">更新</h2>
+      <h2 className="page-heading">{'Обновить'}</h2>
       <div className="card">
         <Row
-          title="客户端与服务端需要同一版本"
+          title={'Версии клиента и сервера должны совпадать'}
           detail={
             selfUpdating
-              ? '服务端跟随发布页；客户端的安装包由所连接的服务端提供，也可以在登录页改从 GitHub 发布页下载，校验后覆盖升级'
-              : '服务端跟随发布页；这个系统上的客户端要手动升级：下载与服务端同一版本的安装包，装好替换旧版'
+              ? 'Сервер следует за страницей выпуска; установочный пакет клиента предоставляется подключенным сервером. Вы также можете загрузить его со страницы выпуска GitHub на странице входа в систему, а затем перезаписать и обновить после проверки.'
+              : 'Сервер следует за страницей выпуска; клиент в этой системе необходимо обновить вручную: скачать установочный пакет той же версии, что и сервер, установить его и заменить старую версию'
           }
         >
           <span className="setting-actions">
@@ -864,40 +953,46 @@ function About({
                   )
                 }
               >
-                打开发布页
+                {'Открыть страницу релизов'}
               </button>
             ) : (
-              updates.length === 0 && <span className="setting-value">没有可用的更新操作</span>
+              updates.length === 0 && (
+                <span className="setting-value">{'Доступных обновлений нет'}</span>
+              )
             )}
           </span>
         </Row>
       </div>
       {window.desktop && (
         <>
-          <h2 className="page-heading">排查</h2>
+          <h2 className="page-heading">{'устранение неполадок'}</h2>
           <div className="card">
             <Row
-              title="连接日志"
-              detail="每次连接何时建立、断开及原因，存在本机，不含凭据和对话。连接无故中断时用得上"
+              title={'Журнал подключений'}
+              detail={
+                'Когда каждое соединение установлено, отключено и причина, оно существует локально, без учетных данных и разговоров. Полезно, когда соединение прерывается без причины'
+              }
             >
               <button
                 type="button"
                 className="button"
                 onClick={() => void window.desktop!.openLogs()}
               >
-                打开日志文件夹
+                {'Открыть папку журналов'}
               </button>
             </Row>
             <Row
-              title="开发者工具"
-              detail="反馈界面问题时查看报错。里面能看到对话，别按他人要求在其中粘贴代码"
+              title={'Инструменты разработчика'}
+              detail={
+                'Проверьте сообщение об ошибке при сообщении о проблемах с интерфейсом. Там вы можете видеть беседу, не вставляйте в нее код по чужим запросам.'
+              }
             >
               <button
                 type="button"
                 className="button"
                 onClick={() => void window.desktop!.openDevTools()}
               >
-                打开开发者工具
+                {'Открыть инструменты разработчика'}
               </button>
             </Row>
           </div>
@@ -906,7 +1001,8 @@ function About({
       {project.url && (
         <button type="button" className="button" onClick={openProject}>
           <GithubMark />
-          项目主页 · {project.name}
+          {'Домашняя страница проекта · '}
+          {project.name}
         </button>
       )}
     </Page>
@@ -967,12 +1063,17 @@ export default function SettingsPage({
   const shown = sections
     .map((item) =>
       browser && item.id === 'account'
-        ? { ...item, name: '订阅用量', words: '订阅 用量 额度 周期统计 重置 自动读取额度' }
+        ? {
+            ...item,
+            name: 'Расход лимитов подписки',
+            words:
+              'Квота использования подписки Периодическая статистика Сброс Квота автоматического чтения',
+          }
         : item,
     )
     .filter(
       (item) =>
-        (!back || item.group === '本机') &&
+        (!back || item.group === 'Этот компьютер') &&
         (item.id !== 'connection' || window.desktop) &&
         (item.id !== 'install' ||
           (browser && /Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent))) &&
@@ -988,23 +1089,28 @@ export default function SettingsPage({
       <aside className="sidebar">
         <div className="sidebar-brand">
           {back && (
-            <IconButton title="返回登录" onClick={back}>
+            <IconButton title={'Назад к подключению'} onClick={back}>
               <ArrowLeft />
             </IconButton>
           )}
-          <span className="brand">{back ? '本机设置' : '设置'}</span>
-          {!back && <HelpLink article="settings" title="设置怎么分组、各页管什么" />}
+          <span className="brand">{back ? 'Настройки компьютера' : 'Настройки'}</span>
+          {!back && (
+            <HelpLink
+              article="settings"
+              title={'Установите, как группировать и чем управляет каждая страница.'}
+            />
+          )}
         </div>
         <label className="session-search">
           <Search />
           <input
-            aria-label="搜索设置"
+            aria-label={'Поиск настроек'}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="搜索"
+            placeholder={'Поиск'}
           />
         </label>
-        <nav className="session-list" aria-label="设置分类">
+        <nav className="session-list" aria-label={'Разделы настроек'}>
           {shown.map((item, index) => (
             <div key={item.id}>
               {item.group !== shown[index - 1]?.group && (
@@ -1021,7 +1127,7 @@ export default function SettingsPage({
               </button>
             </div>
           ))}
-          {shown.length === 0 && <p className="list-empty">没有匹配的设置</p>}
+          {shown.length === 0 && <p className="list-empty">{'Настройки не найдены'}</p>}
         </nav>
         {disconnect && (
           <button
@@ -1030,7 +1136,7 @@ export default function SettingsPage({
             onClick={disconnect}
           >
             <LogOut />
-            {browser ? '退出登录' : '断开连接'}
+            {browser ? 'Выйти из аккаунта' : 'Отключиться'}
           </button>
         )}
       </aside>
@@ -1043,18 +1149,25 @@ export default function SettingsPage({
               <SettingsPanel client={client} />
             ) : (
               <Page
-                title="CLI 设置"
-                intro="离线模拟没有 Claude Code 设置；连接远程代理后在这里修改。"
+                title={'Настройки CLI'}
+                intro={
+                  'Для автономного моделирования не существует параметра Claude Code; измените его здесь после подключения к удаленному агенту.'
+                }
               />
             )
           ) : section === 'instructions' ? (
             native ? (
               <GlobalInstructions client={client} />
             ) : (
-              <Page title="全局说明" intro="离线模拟没有全局说明；连接远程代理后在这里修改。" />
+              <Page
+                title={'Глобальные инструкции'}
+                intro={
+                  'Для автономного моделирования не существует глобального описания; измените его здесь после подключения к удаленному агенту.'
+                }
+              />
             )
           ) : section === 'context' ? (
-            <Page title="上下文与缓存" intro={everyDevice}>
+            <Page title={'Контекст и кеш'} intro={everyDevice}>
               <IdleCompactionSettings client={client} />
             </Page>
           ) : section === 'shell' && here ? (
@@ -1062,7 +1175,7 @@ export default function SettingsPage({
               <ShellSettings client={client} here={here} />
             </Page>
           ) : section === 'web' ? (
-            <Page title="浏览器访问" intro={everyDevice}>
+            <Page title={'Доступ через браузер'} intro={everyDevice}>
               <WebAccessSettings client={client} browser={browser} connectionUrl={form.url} />
             </Page>
           ) : section === 'install' && browser ? (

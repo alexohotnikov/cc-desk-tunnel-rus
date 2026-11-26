@@ -61,7 +61,7 @@ const PlainInput = forwardRef<MessageInputHandle, Props>(function PlainInput(
     <textarea
       ref={box}
       className="message-input"
-      aria-label="消息"
+      aria-label={'Сообщение'}
       placeholder={placeholder}
       value={value}
       disabled={disabled}
@@ -92,7 +92,7 @@ function chip(path: string) {
   name.textContent = fileName(path);
   const remove = document.createElement('span');
   remove.className = 'path-chip-remove';
-  remove.title = '移除';
+  remove.title = 'Убрать';
   element.append(name, remove);
   return element;
 }
@@ -257,7 +257,7 @@ const RichInput = forwardRef<MessageInputHandle, Props>(function RichInput(
         className="message-input"
         role="textbox"
         aria-multiline="true"
-        aria-label="消息"
+        aria-label={'Сообщение'}
         aria-disabled={disabled || undefined}
         aria-placeholder={placeholder}
         data-placeholder={placeholder}

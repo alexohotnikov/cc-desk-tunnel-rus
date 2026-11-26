@@ -115,7 +115,7 @@ export default function LoginPage({
   function forget(account: Account) {
     if (
       !window.confirm(
-        `删除“${account.label || '未保存地址的连接'}”的登录记录？这台电脑上为它保存的凭据、草稿和定时任务会一并删除；服务端上的会话不受影响。`,
+        `Удалить сохранённое подключение «${account.label || 'Подключение без сохранённого адреса'}»? Его токен, черновики и задачи по расписанию на этом компьютере тоже будут удалены. Сессии на сервере сохранятся.`,
       )
     )
       return;
@@ -139,16 +139,16 @@ export default function LoginPage({
     if (
       !window.confirm(
         force
-          ? `服务端 ${service} 上有会话正在运行。强行升级会重启服务端：正在进行的回答、命令和等你确认的审批会被中断，可能需要重新开始。继续？`
-          : `服务端 ${service} 将升级到最新的正式版并重启，需要几分钟。继续？`,
+          ? `На сервере ${service} выполняются задачи. Принудительное обновление перезапустит сервер и прервёт ответы, команды и ожидание подтверждения. Возможно, задачи придётся начать заново. Продолжить?`
+          : `Сервер ${service} обновится до последней стабильной версии и перезапустится. Это займёт несколько минут. Продолжить?`,
       )
     )
       return;
-    setServiceUpgrade({ phase: 'running', text: '正在升级服务端' });
+    setServiceUpgrade({ phase: 'running', text: 'Обновление сервера' });
     const stop = window.desktop!.onServiceUpgrade(
       (update) =>
         update.detail &&
-        setServiceUpgrade({ phase: 'running', text: `正在升级服务端：${update.detail}` }),
+        setServiceUpgrade({ phase: 'running', text: `Обновление сервера: ${update.detail}` }),
     );
     void thisDevice()
       .then((device) =>
@@ -165,10 +165,13 @@ export default function LoginPage({
         if (version) serviceUpgraded(service);
         setServiceUpgrade(
           version
-            ? { phase: 'done', text: `服务端已升级到 ${version}，正在重启，好了就自动连接…` }
+            ? {
+                phase: 'done',
+                text: `Сервер обновлён до ${version} и перезапускается. Подключение восстановится автоматически…`,
+              }
             : {
                 phase: 'failed',
-                text: error ?? '服务端升级失败。',
+                text: error ?? 'Не удалось обновить сервер.',
                 forcible:
                   code === 'busy' &&
                   service.localeCompare(FORCED_UPGRADE_SINCE, undefined, { numeric: true }) >= 0,
@@ -189,8 +192,8 @@ export default function LoginPage({
           <span>CC Desk Tunnel</span>
         </div>
         <div className="login-title">
-          <h1>连接代理服务</h1>
-          {form.mode === 'local' && <span className="badge simulation">离线模拟</span>}
+          <h1>{'Подключение к серверу'}</h1>
+          {form.mode === 'local' && <span className="badge simulation">{'Офлайн-симуляция'}</span>}
         </div>
         <form
           onSubmit={(event) => {
@@ -201,20 +204,20 @@ export default function LoginPage({
           className="connection-form"
         >
           {window.desktop?.dev && (
-            <div className="connection-modes" role="group" aria-label="连接方式">
+            <div className="connection-modes" role="group" aria-label={'Способ подключения'}>
               <button
                 type="button"
                 aria-pressed={form.mode === 'local'}
                 onClick={() => change({ mode: 'local' })}
               >
-                本地模拟
+                {'Локальная симуляция'}
               </button>
               <button
                 type="button"
                 aria-pressed={form.mode === 'remote'}
                 onClick={() => change({ mode: 'remote' })}
               >
-                远程代理
+                {'Удалённый сервер'}
               </button>
             </div>
           )}
@@ -229,7 +232,7 @@ export default function LoginPage({
             }}
           >
             <label>
-              服务地址
+              {'Адрес сервера'}
               <input
                 autoFocus
                 type="url"
@@ -243,7 +246,7 @@ export default function LoginPage({
               <button
                 type="button"
                 className="icon-button login-account-toggle"
-                aria-label="登录过的服务"
+                aria-label={'Сохранённые подключения'}
                 aria-expanded={listOpen}
                 onClick={() => {
                   if (!listOpen) readAccounts();
@@ -254,7 +257,7 @@ export default function LoginPage({
               </button>
             )}
             {listOpen && accounts.length > 0 && (
-              <ul className="login-accounts" aria-label="登录过的服务">
+              <ul className="login-accounts" aria-label={'Сохранённые подключения'}>
                 {accounts.map((account) => (
                   <li key={account.id}>
                     <button
@@ -263,7 +266,7 @@ export default function LoginPage({
                       onClick={() => choose(account)}
                     >
                       <span className="login-account-name">
-                        {account.label || '未保存地址的连接'}
+                        {account.label || 'Подключение без сохранённого адреса'}
                       </span>
                       {account.name && account.url && (
                         <span className="login-account-detail">{account.url}</span>
@@ -272,8 +275,8 @@ export default function LoginPage({
                     <button
                       type="button"
                       className="icon-button"
-                      aria-label={`删除 ${account.label || '未保存地址的连接'} 的登录记录`}
-                      title="删除登录记录"
+                      aria-label={`Удалите запись входа ${account.label || 'Подключение без сохранённого адреса'}.`}
+                      title={'Удалить сохранённое подключение'}
                       onClick={() => forget(account)}
                     >
                       <X />
@@ -285,18 +288,18 @@ export default function LoginPage({
           </div>
           {form.mode === 'remote' && (
             <label>
-              服务证书指纹（可选）
+              {'Отпечаток сертификата (необязательно)'}
               <input
-                aria-label="服务证书指纹"
+                aria-label={'Отпечаток сертификата сервера'}
                 value={form.fingerprint}
                 onChange={(event) => change({ fingerprint: event.target.value })}
-                placeholder="留空使用 CA 验证"
+                placeholder={'Оставь пустым для проверки через центр сертификации'}
                 spellCheck={false}
               />
             </label>
           )}
           <label>
-            服务凭据
+            {'Токен доступа к серверу'}
             <input
               type="password"
               value={remembered ? keptToken : form.token}
@@ -322,7 +325,7 @@ export default function LoginPage({
                     })
                   }
                 />
-                记住凭据
+                {'Сохранить токен'}
               </label>
               <label>
                 <input
@@ -335,7 +338,7 @@ export default function LoginPage({
                     })
                   }
                 />
-                自动登录
+                {'Подключаться автоматически'}
               </label>
             </div>
           )}
@@ -353,7 +356,8 @@ export default function LoginPage({
               onClick={() => upgrading.start()}
             >
               <Download />
-              升级客户端到 {upgrade}
+              {'Обновите клиент до '}
+              {upgrade}
             </button>
           )}
           {older && serviceUpgrade?.phase !== 'done' && (
@@ -364,7 +368,7 @@ export default function LoginPage({
               onClick={() => upgradeService(older)}
             >
               <Download />
-              {serviceUpgrade?.phase === 'running' ? serviceUpgrade.text : '升级服务端'}
+              {serviceUpgrade?.phase === 'running' ? serviceUpgrade.text : 'Обновить сервер'}
             </button>
           )}
           {older && serviceUpgrade?.forcible && (
@@ -375,12 +379,14 @@ export default function LoginPage({
               onClick={() => upgradeService(older, true)}
             >
               <Download />
-              强行升级服务端
+              {'Обновить сервер принудительно'}
             </button>
           )}
           {newer && (
             <button className="button login-submit" type="button" onClick={() => showNotes(newer)}>
-              查看 {newer} 的更新内容
+              {'Посмотреть '}
+              {newer}
+              {' обновления'}
             </button>
           )}
           {direct && !upgrading.step && (
@@ -392,17 +398,17 @@ export default function LoginPage({
             >
               <Download />
               {upgrade
-                ? `改从 GitHub 发布页下载 ${direct}`
-                : `从 GitHub 发布页下载并升级到 ${direct}`}
+                ? `Вместо этого загрузите ${direct} со страницы выпуска GitHub.`
+                : `Загрузите и обновите ${direct} со страницы выпуска GitHub.`}
             </button>
           )}
           <button className="button primary login-submit" disabled={connecting || !!upgrading.step}>
             <Unplug />
-            {connecting ? '连接中…' : '连接'}
+            {connecting ? 'Подключение…' : 'Подключиться'}
           </button>
           {connecting && cancel && (
             <button className="button login-submit" type="button" onClick={cancel}>
-              取消
+              {'Отмена'}
             </button>
           )}
         </form>
@@ -410,7 +416,7 @@ export default function LoginPage({
           {openSettings && (
             <button className="project-link" type="button" onClick={openSettings}>
               <Settings />
-              本机设置
+              {'Настройки компьютера'}
             </button>
           )}
           {project.url && (

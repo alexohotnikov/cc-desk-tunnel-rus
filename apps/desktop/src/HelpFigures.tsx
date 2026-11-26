@@ -32,7 +32,7 @@ export default function Figure({
   others: string[];
   browser?: boolean;
 }) {
-  const other = others[0] ?? '另一台电脑';
+  const other = others[0] ?? 'другой компьютер';
   switch (name) {
     case 'map':
       return <DeviceMap here={browser ? null : here} others={others} />;
@@ -42,7 +42,7 @@ export default function Figure({
           tool="Bash"
           command="npm install --save-dev vitest"
           device={here}
-          note={`在 ${here} 上执行`}
+          note={`Выполнить на ${here}`}
         />
       );
     case 'remote-approval':
@@ -51,20 +51,20 @@ export default function Figure({
           tool="Bash"
           command={`ssh device-${slug(other)}-pwsh  # Remove-Item .\\build -Recurse`}
           device={other}
-          note={`在 ${other} 上执行`}
+          note={`Выполнить на ${other}`}
         />
       );
     case 'modes':
       return (
         <div className="fig fig-modes" aria-hidden="true">
-          <p className="fig-menu-heading">Claude Code 操作前如何征求同意？</p>
+          <p className="fig-menu-heading">{'Claude Code Как получить согласие перед операцией?'}</p>
           {modes.map(({ value, name: label, detail, icon: Icon }, index) => (
             <div className={`fig-mode${index === 0 ? ' current' : ''}`} key={value}>
               <Icon />
               <span>
                 <strong>
                   {label}
-                  {index === 0 && <em>默认</em>}
+                  {index === 0 && <em>{'По умолчанию'}</em>}
                 </strong>
                 <small>{detail}</small>
               </span>
@@ -80,32 +80,35 @@ export default function Figure({
             <i />
             <i />
             <i />
-            <span>终端</span>
+            <span>{'терминал'}</span>
           </div>
           <pre>
             <span className="t-dim">PS D:\work\web-app&gt; </span>
             <span className="t-cmd">ccdt</span>
             {'\n'}
-            <span className="t-dim">项目 web-app · 会话「修复登录页」</span>
+            <span className="t-dim">
+              {'Веб-приложение проекта · Сессия «Восстановление страницы входа»'}
+            </span>
             {'\n\n'}
             <span className="t-accent">✻</span> Claude Code
             {'\n'}
             <span className="t-dim">────────────────────────────────</span>
             {'\n'}
-            <span className="t-you">&gt; 接着把登录页的测试补上</span>
+            <span className="t-you">{'> Затем добавьте тест страницы входа в систему'}</span>
             {'\n'}
-            <span className="t-accent">●</span> 好的，先看看现有的测试……
+            <span className="t-accent">●</span>
+            {' Хорошо, давайте сначала посмотрим на существующие тесты…'}
           </pre>
         </div>
       );
     case 'agents':
       return (
         <div className="fig fig-agents" aria-hidden="true">
-          <p className="fig-flow-label">其他 agent 把任务交给 Claude</p>
+          <p className="fig-flow-label">{'Другие агенты назначают задачи Claude.'}</p>
           <div className="fig-flow">
             <div className="fig-box">
               <Code2 />
-              <strong>其他 agent · 脚本 · 编辑器</strong>
+              <strong>{'Другие агенты · сценарии · редакторы'}</strong>
               <small>Codex、Gemini CLI、Zed……</small>
             </div>
             <div className="fig-arrow">
@@ -115,16 +118,16 @@ export default function Figure({
             </div>
             <div className="fig-box accent">
               <Server />
-              <strong>服务端上的 Claude</strong>
-              <small>普通会话，这里看得到</small>
+              <strong>{'Claude на сервере'}</strong>
+              <small>{'Обычный разговор, вы можете увидеть его здесь'}</small>
             </div>
           </div>
-          <p className="fig-flow-label">Claude 调用其他 agent</p>
+          <p className="fig-flow-label">{'Claude звонит другим агентам'}</p>
           <div className="fig-flow">
             <div className="fig-box accent">
               <Server />
               <strong>Claude</strong>
-              <small>在你的会话里</small>
+              <small>{'в вашей сессии'}</small>
             </div>
             <div className="fig-arrow">
               <code>codex exec</code>
@@ -132,8 +135,8 @@ export default function Figure({
             </div>
             <div className="fig-box">
               <Bot />
-              <strong>电脑上的命令行 agent</strong>
-              <small>一次性完成的子任务</small>
+              <strong>{'Агент командной строки на вашем компьютере'}</strong>
+              <small>{'Единоразовое выполнение подзадач'}</small>
             </div>
           </div>
         </div>
@@ -149,29 +152,38 @@ export default function Figure({
             <i className="fig-cache-mark expire" style={{ left: '72%' }} />
           </div>
           <div className="fig-cache-labels">
-            <span style={{ left: '0%' }}>最后一条消息</span>
+            <span style={{ left: '0%' }}>{'последнее сообщение'}</span>
             <span className="compact" style={{ left: '60%' }}>
-              空闲 50 分钟 · 自动压缩
+              {'Простой в течение 50 минут · Автоматическое сжатие'}
             </span>
             <span className="expire" style={{ left: '72%' }}>
-              约 1 小时 · 缓存过期
+              {'Около 1 часа · Срок действия кэша истекает'}
             </span>
           </div>
-          <p className="fig-cache-note">过期后的第一条消息，要按全价重读整段上下文。</p>
+          <p className="fig-cache-note">
+            {
+              'Для первого сообщения после истечения срока действия необходимо перечитать весь контекст за полную стоимость.'
+            }
+          </p>
         </div>
       );
     case 'quota':
       return (
         <div className="fig fig-quota" aria-hidden="true">
-          <p className="fig-quota-title">同样的用量，计入 5 小时额度（社区实测）</p>
+          <p className="fig-quota-title">
+            {
+              'Такое же использование включено в 5-часовую квоту (фактическое тестирование сообщества)'
+            }
+          </p>
           <div className="fig-quota-row">
             <span>
-              <Monitor /> 图形客户端
+              <Monitor />
+              {' графический клиент'}
             </span>
             <div className="fig-quota-bar">
               <i style={{ width: '84%' }} />
             </div>
-            <b>约 2×</b>
+            <b>{'Около 2×'}</b>
           </div>
           <div className="fig-quota-row">
             <span>
@@ -182,7 +194,7 @@ export default function Figure({
             </div>
             <b>1×</b>
           </div>
-          <p className="fig-quota-note">每周额度不受影响。</p>
+          <p className="fig-quota-note">{'Еженедельная квота не затрагивается.'}</p>
         </div>
       );
     case 'devices':
@@ -190,33 +202,39 @@ export default function Figure({
         <div className="fig fig-sidebar" aria-hidden="true">
           <div className="fig-side-row heading">
             <Laptop />
-            <strong>其他设备</strong>
+            <strong>{'Другие устройства'}</strong>
             <ChevronDown className="end" />
           </div>
           <div className="fig-side-row device">
             <ChevronDown />
             <span>{other}</span>
-            <em className="online">在线</em>
+            <em className="online">{'В сети'}</em>
           </div>
           <div className="fig-side-row project hover">
             <FolderOpen />
-            <span>项目文件夹</span>
+            <span>{'папка проекта'}</span>
             <Plus className="end fig-pulse" />
           </div>
-          <div className="fig-side-row session">它的会话</div>
+          <div className="fig-side-row session">{'его сессия'}</div>
           {others.slice(1, 3).map((name) => (
             <div className="fig-side-row device" key={name}>
               <ChevronRight />
               <span>{name}</span>
-              <em className="online">在线</em>
+              <em className="online">{'В сети'}</em>
             </div>
           ))}
           {others.length > 3 && (
             <div className="fig-side-row device">
-              <span className="fig-more">还有 {others.length - 3} 台</span>
+              <span className="fig-more">
+                {'Также '}
+                {others.length - 3}
+                {' Тайвань'}
+              </span>
             </div>
           )}
-          <p className="fig-side-tip">悬停项目点 +，会话就在那台电脑上执行</p>
+          <p className="fig-side-tip">
+            {'Наведите курсор на точку проекта + и сессия будет выполнен на этом компьютере.'}
+          </p>
         </div>
       );
   }
@@ -243,7 +261,8 @@ function Approval({
     <div className="fig fig-approval" aria-hidden="true">
       <div className="fig-approval-title">
         <SquareTerminal />
-        等待审批 <code>{tool}</code>
+        {'Ожидание одобрения '}
+        <code>{tool}</code>
         <span className="fig-device">
           <Laptop />
           {device}
@@ -252,18 +271,18 @@ function Approval({
       <div className="fig-approval-card">
         <div className="fig-approval-copy">
           <Copy />
-          复制工具输入
+          {'Копировать ввод инструмента'}
         </div>
         <code className="fig-approval-command">{command}</code>
         <div className="fig-approval-foot">
           <small>{note}</small>
           <span className="fig-pill">
             <X />
-            拒绝
+            {'отклонить'}
           </span>
           <span className="fig-pill solid">
             <Check />
-            允许
+            {'разрешить'}
           </span>
         </div>
       </div>
@@ -278,11 +297,11 @@ function DeviceMap({ here, others }: { here: string | null; others: string[] }) 
     <div className="fig fig-map" aria-hidden="true">
       <div className="fig-map-server">
         <Server />
-        <strong>你的服务器</strong>
-        <small>Claude Code · 会话 · 记忆 · 账号</small>
+        <strong>{'твой сервер'}</strong>
+        <small>{'Claude Code· Сеанс · Память · Учетная запись'}</small>
       </div>
       <div className="fig-map-wire">
-        <span>加密通道</span>
+        <span>{'зашифрованный канал'}</span>
       </div>
       <div className="fig-map-devices">
         {here && (
@@ -290,7 +309,7 @@ function DeviceMap({ here, others }: { here: string | null; others: string[] }) 
             <Monitor />
             <span>
               <strong>{here}</strong>
-              <small>这台电脑 · 项目和命令在这里</small>
+              <small>{'Этот компьютер · Проекты и команды здесь'}</small>
             </span>
           </div>
         )}
@@ -299,7 +318,7 @@ function DeviceMap({ here, others }: { here: string | null; others: string[] }) 
             <Laptop />
             <span>
               <strong>{name}</strong>
-              <small>在线</small>
+              <small>{'В сети'}</small>
             </span>
           </div>
         ))}
@@ -307,7 +326,11 @@ function DeviceMap({ here, others }: { here: string | null; others: string[] }) 
           <div className="fig-map-device more">
             <Laptop />
             <span>
-              <strong>还有 {more} 台在线</strong>
+              <strong>
+                {'Также '}
+                {more}
+                {' Тайвань онлайн'}
+              </strong>
             </span>
           </div>
         )}
@@ -315,16 +338,16 @@ function DeviceMap({ here, others }: { here: string | null; others: string[] }) 
           <div className="fig-map-device ghost">
             <Laptop />
             <span>
-              <strong>另一台电脑</strong>
-              <small>装客户端，登录同一个服务端</small>
+              <strong>{'другой компьютер'}</strong>
+              <small>{'Установите клиент и войдите на тот же сервер'}</small>
             </span>
           </div>
         )}
         <div className={`fig-map-device${here ? '' : ' here'}`}>
           <Smartphone />
           <span>
-            <strong>{here ? '手机 · 浏览器' : '这个浏览器'}</strong>
-            <small>看进度、审批、追加指示</small>
+            <strong>{here ? 'Мобильный · Браузер' : 'этот браузер'}</strong>
+            <small>{'Проверьте ход выполнения, одобрение и дополнительные инструкции.'}</small>
           </span>
         </div>
       </div>

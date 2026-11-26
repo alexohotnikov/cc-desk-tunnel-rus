@@ -7,10 +7,10 @@ type Kinds = Pick<
   'inputTokens' | 'outputTokens' | 'cacheReadTokens' | 'cacheCreationTokens'
 >;
 const kinds = [
-  ['inputTokens', '输入'],
-  ['outputTokens', '输出'],
-  ['cacheReadTokens', '缓存读取'],
-  ['cacheCreationTokens', '缓存写入'],
+  ['inputTokens', 'ввод'],
+  ['outputTokens', 'вывод'],
+  ['cacheReadTokens', 'чтение кэша'],
+  ['cacheCreationTokens', 'кэш записывает'],
 ] as const;
 
 // The share of the prompt that was read from the cache instead of being processed again; null when nothing
@@ -75,7 +75,7 @@ export function TokenTrend({
   return (
     <figure className="usage-chart usage-trend">
       <figcaption>
-        <span>Token 构成</span>
+        <span>{'Состав токена'}</span>
         <ul className="usage-legend">
           {kinds.map(([key, name], index) => (
             <li key={key}>
@@ -138,14 +138,15 @@ export function TokenTrend({
             ))}
             <span>
               <i className="series-rate" />
-              缓存命中率 {percent(rates[hover!])}
+              {'Скорость попадания в кэш '}
+              {percent(rates[hover!])}
             </span>
           </div>
         )}
       </div>
       <figcaption className="usage-second">
-        <span>缓存命中率</span>
-        <small>缓存读取 ÷（输入 + 缓存读取 + 缓存写入）</small>
+        <span>{'Скорость попадания в кэш'}</span>
+        <small>{'кэшированное чтение ÷ (ввод + кэшированное чтение + кэшированная запись)'}</small>
       </figcaption>
       <div
         className="usage-lines usage-rate"
@@ -200,16 +201,16 @@ export function ModelBreakdown({
   const whole = models.reduce((total, item) => total + weight(item), 0);
   return (
     <div className="usage-table usage-models">
-      <h2 className="usage-section">按模型</h2>
+      <h2 className="usage-section">{'по модели'}</h2>
       <table>
         <thead>
           <tr>
-            <th>模型</th>
-            <th>{byCost ? '费用占比' : 'Token 占比'}</th>
-            <th>请求数</th>
+            <th>{'Модель'}</th>
+            <th>{byCost ? 'Соотношение затрат' : 'Пропорция токена'}</th>
+            <th>{'Количество запросов'}</th>
             <th>Token</th>
-            <th>缓存命中率</th>
-            <th>等价费用</th>
+            <th>{'Скорость попадания в кэш'}</th>
+            <th>{'Эквивалентная плата'}</th>
           </tr>
         </thead>
         <tbody>
@@ -224,7 +225,7 @@ export function ModelBreakdown({
                   </span>
                   {percent(share)}
                 </td>
-                <td>{item.requests.toLocaleString('zh-CN')}</td>
+                <td>{item.requests.toLocaleString('ru-RU')}</td>
                 <td>{tokens(sum(item))}</td>
                 <td>{percent(cacheHitRate(item))}</td>
                 <td>{dollars(item.costUsd)}</td>

@@ -137,7 +137,7 @@ function run(ccdt, args, system, input) {
       (error, stdout, stderr) => {
         if (!error) return resolve(stdout);
         const said = stderr.trim().split('\n').at(-1);
-        reject(new Error(said ? `ccdt：${said}` : `ccdt 没有运行成功：${error.message}`));
+        reject(new Error(said ? `ccdt：${said}` : `ccdt не удалось запустить: ${error.message}`));
       },
     );
     // ccdt may end before it reads, as `--version` does, which closes the pipe: how it ended tells the outcome.
@@ -179,7 +179,7 @@ export function terminalCommand({ platform, env }, ccdt, args, cwd, exists = exi
       .find((path) => exists(path));
     if (file) return { file, args: [flag, 'sh', '-c', script], options: {} };
   }
-  throw new Error('没有找到可以打开的终端程序：请在终端里运行 ccdt open。');
+  throw new Error('Не удалось найти приложение терминала. Выполни в терминале: ccdt open.');
 }
 
 function launch({ file, args, options, script }, system, cwd) {
@@ -193,7 +193,9 @@ function launch({ file, args, options, script }, system, cwd) {
       stdio: 'ignore',
       windowsHide: false,
     });
-    child.once('error', (error) => reject(new Error(`打开终端失败：${error.message}`)));
+    child.once('error', (error) =>
+      reject(new Error(`Не удалось открыть терминал: ${error.message}.`)),
+    );
     child.once('spawn', () => {
       child.unref();
       resolve();
@@ -214,7 +216,7 @@ export async function openSession(
     !/^wss?:\/\/[^\s"'%^&|<>`$\\]+$/.test(url) ||
     !/^[0-9A-Fa-f:]*$/.test(fingerprint ?? '')
   )
-    throw new Error('这个连接的地址不能交给 ccdt。');
+    throw new Error('Адрес этого соединения не может быть присвоен ccdt.');
   const system = { platform, env, home, own };
   const ccdt = locate(system);
   if (!ccdt) return { status: 'missing' };

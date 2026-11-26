@@ -12,7 +12,8 @@ import { IconButton, Modal, Row, Switch } from './ui.tsx';
 import { CopyButton } from './copy.tsx';
 import ReverseProxyHelp from './ReverseProxyHelp.tsx';
 
-const message = (error: unknown) => (error instanceof Error ? error.message : '请求失败，请重试。');
+const message = (error: unknown) =>
+  error instanceof Error ? error.message : 'Запрос не выполнен, попробуйте еще раз.';
 
 // The service token, and the current authenticator code once two-step verification is on.
 function ProofFields({
@@ -27,7 +28,7 @@ function ProofFields({
   return (
     <>
       <label>
-        服务凭据
+        {'Токен доступа к серверу'}
         <input
           type="password"
           autoComplete="current-password"
@@ -38,7 +39,7 @@ function ProofFields({
       </label>
       {totp && (
         <label>
-          当前验证器动态码
+          {'Текущий динамический код валидатора'}
           <input
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -108,10 +109,10 @@ function DialogForm({
         )}
         <div className="dialog-actions">
           <button type="button" className="button" disabled={busy} onClick={close}>
-            取消
+            {'Отмена'}
           </button>
           <button className="button primary" disabled={busy}>
-            {submitLabel ?? (busy ? '正在保存…' : '确认')}
+            {submitLabel ?? (busy ? 'Сохранение…' : 'Подтвердить')}
           </button>
         </div>
       </form>
@@ -194,7 +195,7 @@ export default function WebAccessSettings({
       if (window.desktop) await window.desktop.copyText(text);
       else await navigator.clipboard.writeText(text);
     } catch {
-      setError('复制失败，请选中地址后复制。');
+      setError('Не удалось скопировать. Выберите адрес и скопируйте.');
     }
   }
   async function open(url: string) {
@@ -202,10 +203,13 @@ export default function WebAccessSettings({
       if (window.desktop) await window.desktop.openWeb(url);
       else window.open(url, '_blank', 'noopener,noreferrer');
     } catch {
-      setError('打开浏览器失败，请复制地址访问。');
+      setError('Не удалось открыть браузер, скопируйте адрес для доступа.');
     }
   }
-  if (!connected) return <p className="muted">连接服务端后管理浏览器访问。</p>;
+  if (!connected)
+    return (
+      <p className="muted">{'Управляйте доступом через браузер после подключения к серверу.'}</p>
+    );
   const close = () => setDialog(null);
   const own = connection.browser?.sessionId;
   const expires =
@@ -215,17 +219,20 @@ export default function WebAccessSettings({
     <>
       <div className="card web-access-settings" aria-busy={busy}>
         {!values ? (
-          <Row title={busy ? '正在读取…' : '读取设置失败'}>
+          <Row title={busy ? 'Чтение…' : 'Не удалось прочитать настройки.'}>
             <button className="button" disabled={busy} onClick={() => void load()}>
-              重试
+              {'Попробуйте еще раз'}
             </button>
           </Row>
         ) : (
           <>
             {!browser && (
-              <Row title="启用 Web 访问" detail="控制当前服务端的浏览器入口。">
+              <Row
+                title={'Включить веб-доступ'}
+                detail={'Управляйте записью браузера текущего сервера.'}
+              >
                 <Switch
-                  label="启用 Web 访问"
+                  label={'Включить веб-доступ'}
                   checked={values.enabled}
                   disabled={busy}
                   onChange={(enabled) => void toggle(enabled)}
@@ -234,7 +241,7 @@ export default function WebAccessSettings({
             )}
             {values.enabled && (
               <>
-                <Row title="服务端访问地址">
+                <Row title={'Адрес доступа к серверу'}>
                   <div className="web-row-actions">
                     {values.url ? (
                       <>
@@ -242,14 +249,14 @@ export default function WebAccessSettings({
                           {displayWebAddress(values.url)}
                         </span>
                         <IconButton
-                          title="复制服务端访问地址"
+                          title={'Скопируйте адрес доступа к серверу'}
                           onClick={() => void copy(values.url!)}
                           disabled={busy}
                         >
                           <Copy />
                         </IconButton>
                         <IconButton
-                          title="打开服务端访问地址"
+                          title={'Откройте адрес доступа к серверу'}
                           onClick={() => void open(values.url!)}
                           disabled={busy}
                         >
@@ -257,19 +264,24 @@ export default function WebAccessSettings({
                         </IconButton>
                       </>
                     ) : (
-                      <span className="muted">地址未就绪</span>
+                      <span className="muted">{'Адрес не готов'}</span>
                     )}
                   </div>
                 </Row>
-                <Row title="访问设置" detail={values.domain || '使用部署地址'}>
+                <Row
+                  title={'Настройки доступа'}
+                  detail={values.domain || 'Использовать адрес развертывания'}
+                >
                   <button className="button" disabled={busy} onClick={() => setDialog('access')}>
-                    设置
+                    {'Настройки'}
                   </button>
                 </Row>
                 <Row
-                  title="两步验证"
+                  title={'двухэтапная проверка'}
                   detail={
-                    values.totpEnabled ? '登录时需要验证器动态码。' : '建议开启验证器两步验证。'
+                    values.totpEnabled
+                      ? 'При входе в систему требуется динамический код валидатора.'
+                      : 'Рекомендуется включить двухэтапную проверку аутентификатора.'
                   }
                 >
                   <button
@@ -277,19 +289,19 @@ export default function WebAccessSettings({
                     disabled={busy}
                     onClick={() => setDialog(values.totpEnabled ? 'disable' : 'totp')}
                   >
-                    {values.totpEnabled ? '关闭' : '设置'}
+                    {values.totpEnabled ? 'Закрыть' : 'Настройки'}
                   </button>
                 </Row>
                 <details className="web-sessions">
                   <summary>
-                    已登录浏览器{' '}
+                    {'Вошёл в браузер'}{' '}
                     <span>
                       {values.sessions.length}
                       <ChevronRight aria-hidden="true" />
                     </span>
                   </summary>
                   {values.sessions.length === 0 ? (
-                    <p className="muted">暂无已登录浏览器</p>
+                    <p className="muted">{'Ни один браузер еще не авторизовался'}</p>
                   ) : (
                     <ul>
                       {values.sessions.map((session) => (
@@ -297,14 +309,15 @@ export default function WebAccessSettings({
                           <span>
                             <strong>
                               {session.name}
-                              {session.id === own ? '（当前浏览器）' : ''}
+                              {session.id === own ? '(текущий браузер)' : ''}
                             </strong>
                             <small>
-                              最近活动 {new Date(session.lastActiveAt).toLocaleString()}
+                              {'Недавняя деятельность '}
+                              {new Date(session.lastActiveAt).toLocaleString()}
                             </small>
                           </span>
                           <IconButton
-                            title={`退出 ${session.name}`}
+                            title={`Выход ${session.name}`}
                             disabled={busy}
                             onClick={() => setDialog({ revoke: session.id })}
                           >
@@ -321,18 +334,18 @@ export default function WebAccessSettings({
               certificate &&
               (values.enabled || certificate.mode === 'custom' || certificate.error) && (
                 <Row
-                  title="HTTPS 证书"
+                  title={'Сертификат HTTPS'}
                   detail={
                     certificate.error ??
                     (certificate.mode === 'custom'
-                      ? `自定义证书 · ${certificate.details?.domain ?? ''}`
+                      ? `Таможенный сертификат · ${certificate.details?.domain ?? ''}`
                       : certificate.mode === 'external'
-                        ? '由反向代理管理'
+                        ? 'Управляется обратным прокси'
                         : certificate.mode === 'unavailable'
-                          ? '当前服务未配置 TLS'
+                          ? 'Текущая служба не настроена TLS'
                           : certificate.selfSigned
-                            ? '使用默认自签名证书'
-                            : '使用部署证书')
+                            ? 'Использовать самозаверяющий сертификат по умолчанию'
+                            : 'Использовать сертификат развертывания')
                   }
                 >
                   <div className="web-row-actions">
@@ -340,15 +353,19 @@ export default function WebAccessSettings({
                       <button
                         className="button"
                         disabled={busy || !values.domain}
-                        title={values.domain ? undefined : '请先设置访问域名'}
+                        title={
+                          values.domain
+                            ? undefined
+                            : 'Пожалуйста, сначала настройте доменное имя доступа'
+                        }
                         onClick={() => setDialog('certificate')}
                       >
-                        导入证书
+                        {'Импортный сертификат'}
                       </button>
                     )}
                     {(certificate.mode === 'custom' || certificate.error) && (
                       <IconButton
-                        title="恢复默认证书"
+                        title={'Восстановить сертификат по умолчанию'}
                         disabled={busy}
                         onClick={() => setDialog('reset')}
                       >
@@ -362,15 +379,21 @@ export default function WebAccessSettings({
               certificate?.details &&
               (values.enabled || certificate.mode === 'custom') && (
                 <div className="web-certificate-details">
-                  <span>签发者：{certificate.details.issuer}</span>
-                  <span>有效期至：{new Date(certificate.details.validTo).toLocaleString()}</span>
+                  <span>
+                    {'Выпущено:'}
+                    {certificate.details.issuer}
+                  </span>
+                  <span>
+                    {'Действует до:'}
+                    {new Date(certificate.details.validTo).toLocaleString()}
+                  </span>
                 </div>
               )}
             {expires !== undefined && expires <= 30 && (
               <p className="web-expiry" role="status">
                 {expires < 0
-                  ? '证书已过期，请更换证书。'
-                  : `证书将在 ${expires} 天内到期，请及时更换。`}
+                  ? 'Срок действия сертификата истек, пожалуйста, замените его.'
+                  : `Срок действия сертификата истекает в течение ${expires} дней, пожалуйста, замените его вовремя.`}
               </p>
             )}
           </>
@@ -397,8 +420,10 @@ export default function WebAccessSettings({
       )}
       {values && dialog === 'disable' && (
         <ConfirmDialog
-          title="关闭两步验证"
-          text="关闭两步验证后，使用服务凭据即可登录。已登录浏览器将退出。"
+          title={'Отключить двухэтапную аутентификацию'}
+          text={
+            'После отключения двухэтапной проверки используйте свои учетные данные для входа в систему. Вошедший в систему браузер будет отключен.'
+          }
           proof={browser ? values.totpEnabled : undefined}
           act={async (proof) => {
             const result = await client.fetch({ type: 'web.totp.disable', ...proof });
@@ -409,11 +434,11 @@ export default function WebAccessSettings({
       )}
       {values && typeof dialog === 'object' && dialog && (
         <ConfirmDialog
-          title="退出浏览器登录"
+          title={'Выйти из входа в браузере'}
           text={
             dialog.revoke === own
-              ? '退出当前浏览器的登录？'
-              : '退出这个浏览器的登录？它需要重新输入服务凭据和动态码。'
+              ? 'Выйти из текущего браузера?'
+              : 'Выйти из этого браузера? Требуется повторный ввод учетных данных службы и динамических кодов.'
           }
           // Ending another login from a browser asks for proof; a desktop or this browser itself need none.
           proof={browser && dialog.revoke !== own ? values.totpEnabled : undefined}
@@ -438,8 +463,10 @@ export default function WebAccessSettings({
       )}
       {dialog === 'reset' && (
         <ConfirmDialog
-          title="恢复默认证书"
-          text="恢复部署时的默认证书？当前自定义证书将被移除；如果默认证书为自签名，浏览器会重新提示证书确认。"
+          title={'Восстановить сертификат по умолчанию'}
+          text={
+            'Восстановить сертификат по умолчанию при развертывании? Текущий пользовательский сертификат будет удален; если сертификат по умолчанию является самоподписанным, браузер снова запросит подтверждение сертификата.'
+          }
           act={async () => setCertificate(await client.fetch({ type: 'web.certificate.reset' }))}
           close={close}
         />
@@ -533,17 +560,23 @@ function AccessDialog({
         const url = new URL(result.values.url ?? '', location.href);
         const expected = result.values.path ? `/${result.values.path}/` : '/';
         if (url.origin !== location.origin || url.pathname !== expected || url.search || url.hash)
-          throw new Error('路径已保存，请从桌面端复制新的访问地址。');
+          throw new Error('Путь сохранен, скопируйте новый адрес доступа с рабочего стола.');
         location.assign(url.href);
       }
       changed(result.values);
       close();
     });
   return (
-    <DialogForm title="访问设置" busy={busy} error={error} close={close} submit={() => void save()}>
+    <DialogForm
+      title={'Настройки доступа'}
+      busy={busy}
+      error={error}
+      close={close}
+      submit={() => void save()}
+    >
       {!browser && (
         <label>
-          访问域名
+          {'Посетите доменное имя'}
           <input
             value={draft.domain}
             disabled={certificate?.mode === 'custom'}
@@ -553,13 +586,13 @@ function AccessDialog({
           />
           <small className="muted">
             {certificate?.mode === 'custom'
-              ? '请先恢复默认证书，再修改或清空域名。'
-              : '留空使用部署地址；填写后仅允许指定域名访问，其他入口返回 404。'}
+              ? 'Сначала восстановите сертификат по умолчанию, а затем измените или очистите имя домена.'
+              : 'Оставьте это поле пустым, чтобы использовать адрес развертывания; после заполнения будет разрешен доступ только к указанному доменному имени, а для остальных входов будет возвращена 404.'}
           </small>
         </label>
       )}
       <label>
-        服务端访问路径
+        {'Путь доступа к серверу'}
         <div className="web-path-input">
           <span>/</span>
           <input
@@ -570,13 +603,15 @@ function AccessDialog({
           />
         </div>
         <small className="muted">
-          留空使用根路径。修改域名或路径后，已登录浏览器需要重新登录。
+          {
+            'Оставьте пустым, чтобы использовать корневой путь. После изменения имени домена или пути вам необходимо снова войти в систему, если вы вошли в браузер.'
+          }
         </small>
       </label>
       {!browser && (
         <>
           <label>
-            登录空闲有效期（分钟）
+            {'Срок действия бездействия входа (минуты)'}
             <input
               type="number"
               min={15}
@@ -586,9 +621,9 @@ function AccessDialog({
               onChange={(event) => setDraft({ ...draft, idleMinutes: Number(event.target.value) })}
             />
           </label>
-          <Row title="信任反向代理">
+          <Row title={'Доверять обратному прокси'}>
             <Switch
-              label="信任反向代理"
+              label={'Доверять обратному прокси'}
               checked={draft.proxyEnabled}
               disabled={busy}
               onChange={(proxyEnabled) => setDraft({ ...draft, proxyEnabled })}
@@ -597,23 +632,30 @@ function AccessDialog({
           {draft.proxyEnabled && (
             <>
               <label>
-                反向代理 IP
+                {'IP обратного прокси'}
                 <textarea
                   rows={3}
                   required
                   value={draft.trustedProxies}
                   onChange={(event) => setDraft({ ...draft, trustedProxies: event.target.value })}
-                  placeholder="每行一个 IP 地址"
+                  placeholder={'Один IP-адрес на строку'}
                 />
-                <small className="muted">只信任这些地址转发的客户端 IP 信息。</small>
+                <small className="muted">
+                  {
+                    'Доверенной является только информация об IP-адресе клиента, пересылаемая с этих адресов.'
+                  }
+                </small>
                 {values.forwardedBy &&
                   !draft.trustedProxies
                     .split(/[\n,]/)
                     .map((value) => value.trim())
                     .includes(values.forwardedBy) && (
                     <small className="muted">
-                      最近一次带客户端 IP 的请求来自 {values.forwardedBy}
-                      ，它不在上面的列表中。确认这是你的反向代理后再填写，不认识的地址不要加入。
+                      {'Самый последний запрос с IP-адресом клиента поступил от '}
+                      {values.forwardedBy}
+                      {
+                        ', его нет в списке выше. Прежде чем заполнять его, убедитесь, что это ваш обратный прокси-сервер. Не добавляйте незнакомые вам адреса.'
+                      }
                     </small>
                   )}
               </label>
@@ -673,7 +715,7 @@ function TotpDialog({
           if (current) setQr(url);
         },
         () => {
-          if (current) setError('二维码生成失败，请手动输入密钥。');
+          if (current) setError('Не удалось сгенерировать QR-код, введите ключ вручную.');
         },
       );
     return () => {
@@ -688,29 +730,31 @@ function TotpDialog({
     });
   return (
     <DialogForm
-      title="设置两步验证"
+      title={'Настройте двухэтапную аутентификацию'}
       busy={busy}
       error={error}
       close={close}
       submit={() => void (setup ? enable() : prepare())}
-      submitLabel={setup ? undefined : busy ? '正在准备…' : browser ? '下一步' : '重试'}
+      submitLabel={
+        setup ? undefined : busy ? 'Подготовка…' : browser ? 'Следующий шаг' : 'Попробуйте еще раз'
+      }
     >
       {!setup && browser && <ProofFields proof={proof} change={setProof} totp={false} />}
-      {!setup && !browser && busy && <p role="status">正在生成验证器密钥…</p>}
+      {!setup && !browser && busy && <p role="status">{'Генерация ключа валидатора...'}</p>}
       {setup && (
         <div className="web-totp-setup">
           <div className="web-totp-qr">
-            {qr && <img src={qr} width="200" height="200" alt="验证器二维码" />}
+            {qr && <img src={qr} width="200" height="200" alt={'QR-код валидатора'} />}
           </div>
           <div className="web-totp-manual">
-            <span>手动设置密钥</span>
+            <span>{'Установить ключ вручную'}</span>
             <div className="web-totp-secret-row">
               <code className="web-totp-secret">{setup.secret}</code>
-              <CopyButton key={setup.secret} text={setup.secret} label="复制密钥" />
+              <CopyButton key={setup.secret} text={setup.secret} label={'копировать ключ'} />
             </div>
           </div>
           <label>
-            验证新动态码
+            {'Проверьте новый динамический код'}
             <input
               value={code}
               required
@@ -744,18 +788,22 @@ function CertificateDialog({
   async function read(file: File | undefined, kind: 'cert' | 'key') {
     if (!file) return;
     if (file.size > (kind === 'cert' ? 65536 : 16384)) {
-      setError(kind === 'cert' ? '证书链不得超过 64 KB。' : '私钥不得超过 16 KB。');
+      setError(
+        kind === 'cert'
+          ? 'Цепочка сертификатов не должна превышать 64 КБ.'
+          : 'Закрытый ключ не должен превышать 16 КБ.',
+      );
       return;
     }
     try {
       (kind === 'cert' ? setCert : setKey)(await file.text());
     } catch {
-      setError('读取文件失败，请重新选择。');
+      setError('Не удалось прочитать файл, попробуйте еще раз.');
     }
   }
   return (
     <DialogForm
-      title="导入自定义证书"
+      title={'Импортировать собственный сертификат'}
       busy={busy}
       error={error}
       close={close}
@@ -766,9 +814,13 @@ function CertificateDialog({
         })
       }
     >
-      <p className="muted">证书用于 {domain}。请提供完整证书链与未加密私钥。</p>
+      <p className="muted">
+        {'сертификат на '}
+        {domain}
+        {'. Предоставьте полную цепочку сертификатов и незашифрованный закрытый ключ.'}
+      </p>
       <label>
-        证书链 PEM
+        {'Цепочка сертификатов PEM'}
         <textarea
           rows={5}
           value={cert}
@@ -778,13 +830,13 @@ function CertificateDialog({
         />
         <input
           type="file"
-          aria-label="选择证书文件"
+          aria-label={'Выберите файл сертификата'}
           accept=".pem,.crt,.cer"
           onChange={(event) => void read(event.target.files?.[0], 'cert')}
         />
       </label>
       <label>
-        私钥 PEM
+        {'Закрытый ключ PEM'}
         <textarea
           rows={5}
           value={key}
@@ -796,7 +848,7 @@ function CertificateDialog({
         />
         <input
           type="file"
-          aria-label="选择私钥文件"
+          aria-label={'Выберите файл закрытого ключа'}
           accept=".pem,.key"
           onChange={(event) => void read(event.target.files?.[0], 'key')}
         />

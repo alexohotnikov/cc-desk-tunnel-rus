@@ -99,7 +99,7 @@ test('the terminal window runs ccdt quoted for the shell that reads it, and wait
         '/',
         () => false,
       ),
-    /没有找到可以打开的终端程序/,
+    /Не удалось найти приложение терминала/,
   );
 });
 
@@ -118,7 +118,10 @@ test('an address, session or fingerprint that would mean more to a shell is neve
     { sessionId: '1 && calc' },
     { fingerprint: 'AB;rm' },
   ])
-    await assert.rejects(openSession({ ...request, ...bad }, system), /不能交给 ccdt/);
+    await assert.rejects(
+      openSession({ ...request, ...bad }, system),
+      /не может быть присвоен ccdt/,
+    );
   assert.deepEqual(await openSession(request, system), { status: 'missing' });
 });
 

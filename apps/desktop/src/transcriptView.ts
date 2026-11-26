@@ -7,11 +7,17 @@ export type TranscriptView = { mode: ViewMode };
 export const defaultView: TranscriptView = { mode: 'standard' };
 
 export const viewModes: { mode: ViewMode; label: string; detail: string }[] = [
-  { mode: 'standard', label: '标准', detail: '运行中按连续的操作分组，结束后折成“用时 …”' },
+  {
+    mode: 'standard',
+    label: 'Стандартный',
+    detail:
+      'Группируйте по непрерывным операциям во время работы и складывайте в «затраченное время...» после завершения.',
+  },
   {
     mode: 'expanded',
-    label: '全部展开',
-    detail: '命令和思考一条条平铺，不分组，也不自动收起；思考显示第一行',
+    label: 'Развернуть все',
+    detail:
+      'Команды и мысли выкладываются одна за другой, не группируются и не сворачиваются автоматически; мысли отображают первую строку',
   },
 ];
 

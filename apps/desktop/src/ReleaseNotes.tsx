@@ -35,7 +35,7 @@ export default function ReleaseNotes({
   const text = carried ? absoluteLinks(carried, project.url, version) : fetched;
   const page = `${project.url}/releases/tag/v${version}`;
   return (
-    <Modal title={`${version} 的更新内容`} onClose={onClose}>
+    <Modal title={`Обновления для ${version}`} onClose={onClose}>
       <div
         className="release-notes"
         // The window opens no page itself: a link goes to the user's browser.
@@ -50,7 +50,9 @@ export default function ReleaseNotes({
           <RichText text={alertLabels(text)} />
         ) : (
           <p className="muted">
-            {failed ? '没能从 GitHub 读到这一版的说明，可以到发布页查看。' : '正在读取…'}
+            {failed
+              ? 'Не удалось загрузить описание версии с GitHub. Его можно прочитать на странице релиза.'
+              : 'Чтение…'}
           </p>
         )}
       </div>
@@ -64,7 +66,7 @@ export default function ReleaseNotes({
               openHelp('whats-new');
             }}
           >
-            新功能怎么用
+            {'Как использовать новые функции'}
           </button>
         )}
         {project.url && (
@@ -75,11 +77,11 @@ export default function ReleaseNotes({
               window.desktop ? void window.desktop.openExternal(page) : window.open(page)
             }
           >
-            在 GitHub 发布页查看
+            {'Открыть релиз на GitHub'}
           </button>
         )}
         <button type="button" className="button primary" onClick={onClose}>
-          关闭
+          {'Закрыть'}
         </button>
       </div>
     </Modal>

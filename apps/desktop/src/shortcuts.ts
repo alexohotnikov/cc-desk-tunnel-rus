@@ -17,17 +17,17 @@ export type Action =
   | 'zoomReset';
 // `desktop` marks what only the desktop window does; a browser has its own zoom.
 export const actions: { id: Action; name: string; desktop?: boolean }[] = [
-  { id: 'back', name: '后退' },
-  { id: 'forward', name: '前进' },
-  { id: 'toggleSide', name: '收起或展开侧栏' },
-  { id: 'newSession', name: '新建会话' },
-  { id: 'settings', name: '打开设置' },
-  { id: 'find', name: '查找对话内容' },
-  { id: 'cycleMode', name: '切换审批模式' },
-  { id: 'toggleFiles', name: '打开或关闭文件面板', desktop: true },
-  { id: 'zoomIn', name: '放大界面', desktop: true },
-  { id: 'zoomOut', name: '缩小界面', desktop: true },
-  { id: 'zoomReset', name: '恢复界面大小', desktop: true },
+  { id: 'back', name: 'Назад' },
+  { id: 'forward', name: 'Вперёд' },
+  { id: 'toggleSide', name: 'Свернуть или развернуть боковую панель' },
+  { id: 'newSession', name: 'Новая сессия' },
+  { id: 'settings', name: 'Открыть настройки' },
+  { id: 'find', name: 'Найти содержание разговора' },
+  { id: 'cycleMode', name: 'Переключить режим одобрения' },
+  { id: 'toggleFiles', name: 'Открыть или закрыть панель файлов', desktop: true },
+  { id: 'zoomIn', name: 'Увеличить интерфейс', desktop: true },
+  { id: 'zoomOut', name: 'Уменьшите интерфейс', desktop: true },
+  { id: 'zoomReset', name: 'восстановить размер интерфейса', desktop: true },
 ];
 // On macOS the key of commands is Command, which a key press names `Win` here as on any keyboard. Option with an
 // arrow moves through text there, so going back and forward take the brackets, as in its browsers. Each default is
@@ -89,7 +89,7 @@ const names: Record<string, string> = {
   ArrowRight: '→',
   ArrowUp: '↑',
   ArrowDown: '↓',
-  Space: '空格',
+  Space: 'пространство',
 };
 export const show = (combo: string) =>
   combo

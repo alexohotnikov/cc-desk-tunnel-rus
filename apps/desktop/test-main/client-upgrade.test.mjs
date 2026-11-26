@@ -5,18 +5,24 @@ import { upgradeText } from '../src/client-upgrade.ts';
 test('each step of a client upgrade reads as one line, and a wait long enough to look like a hang says how long', () => {
   const service = { source: 'service' };
   const github = { source: 'github' };
-  assert.equal(upgradeText({ ...service, phase: 'connecting' }), '正在连接服务端…');
-  assert.equal(upgradeText({ ...github, phase: 'connecting' }, 12), '正在连接 GitHub，已等 12 秒');
+  assert.equal(upgradeText({ ...service, phase: 'connecting' }), 'Подключение к серверу…');
+  assert.equal(
+    upgradeText({ ...github, phase: 'connecting' }, 12),
+    'Подключение к GitHub, ожидание 12 сек.',
+  );
   const half = { ...github, phase: 'downloading', received: 50, size: 100 };
-  assert.equal(upgradeText(half, 2), '正在从 GitHub 下载 50%');
-  assert.equal(upgradeText(half, 8), '正在从 GitHub 下载 50%，8 秒没有新数据');
+  assert.equal(upgradeText(half, 2), 'Загрузка с GitHub 50%');
+  assert.equal(upgradeText(half, 8), 'Загрузка с GitHub 50%, нет новых данных 8 сек.');
   assert.equal(
     upgradeText({ ...half, phase: 'retrying', attempt: 2, attempts: 5 }),
-    '网络中断，正在重新连接（第 2/5 次）',
+    'Соединение прервано, повторное подключение (попытка 2/5)',
   );
-  assert.equal(upgradeText({ ...half, phase: 'retrying', attempt: 0 }), '连接中断，正在续传…');
+  assert.equal(
+    upgradeText({ ...half, phase: 'retrying', attempt: 0 }),
+    'Соединение прервано, загрузка возобновляется…',
+  );
   assert.equal(
     upgradeText({ ...service, phase: 'installing' }),
-    '正在安装，完成后客户端会自动打开',
+    'Установка. После завершения клиент откроется автоматически',
   );
 });

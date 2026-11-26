@@ -138,7 +138,7 @@ test(
     child.write('\x1b[B');
     await new Promise((r) => setTimeout(r, 200));
     child.write('\r');
-    await until(/本机 SSH 服务启动（写 default/);
+    await until(/Запуск локальной службы SSH（写 default/);
     child.write('30');
     await new Promise((r) => setTimeout(r, 200));
     child.write('\r');

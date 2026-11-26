@@ -101,8 +101,8 @@ export class RequestInterruptedError extends Error {
     ].includes(type);
     super(
       readOnly
-        ? '连接中断，上次读取未完成；连接恢复后可重试。'
-        : '连接中断；上次请求的确认未收到。任务可能仍在运行，请查看会话历史确认结果；不会自动重发。',
+        ? 'Соединение было прервано и последнее чтение не было завершено; вы можете попробовать еще раз после восстановления соединения.'
+        : 'Соединение было прервано; подтверждение последнего запроса не получено. Возможно, задача все еще выполняется. Проверьте историю сессий, чтобы подтвердить результат; оно не будет автоматически отправлено повторно.',
     );
     this.name = 'RequestInterruptedError';
     this.readOnly = readOnly;
@@ -110,8 +110,8 @@ export class RequestInterruptedError extends Error {
   describe(connected: boolean) {
     if (!connected) return this.message;
     return this.readOnly
-      ? '连接已恢复；上次读取未完成，请重试。'
-      : '连接已恢复；上次请求的确认因断线未收到。任务可能仍在运行，请查看会话历史确认结果；不会自动重发。';
+      ? 'Соединение восстановлено; последнее чтение не было завершено, попробуйте еще раз.'
+      : 'Соединение восстановлено; подтверждение от последнего запроса не было получено из-за отключения. Возможно, задача все еще выполняется. Проверьте историю сессий, чтобы подтвердить результат; оно не будет автоматически отправлено повторно.';
   }
 }
 
@@ -285,13 +285,16 @@ export class ProxyClient {
       address.search ||
       address.hash
     )
-      throw new Error('请输入不含凭据的 WebSocket 服务地址。');
+      throw new Error('Введите адрес службы WebSocket без учетных данных.');
     if (
       !['127.0.0.1', 'localhost', '[::1]'].includes(address.hostname) ||
       address.protocol !== 'ws:'
     )
-      throw new Error('当前离线原型仅连接本机环回服务。');
-    if (token.trim().length < 24) throw new Error('服务凭据至少 24 个字符。');
+      throw new Error(
+        'Текущий автономный прототип подключается только к собственной службе обратной связи.',
+      );
+    if (token.trim().length < 24)
+      throw new Error('Учетные данные службы должны содержать не менее 24 символов.');
     this.disconnect();
     this.credentials = { url: address.toString(), token: token.trim(), device, reconnect, bridge };
     this.established = false;
@@ -332,7 +335,7 @@ export class ProxyClient {
       address.search ||
       address.hash
     )
-      throw new Error('浏览器只能连接当前服务。');
+      throw new Error('Браузер может подключаться только к текущему сервису.');
     this.disconnect();
     this.credentials = {
       url: address.href,
@@ -381,7 +384,7 @@ export class ProxyClient {
             status: 'reconnecting',
             connectionId: null,
             devices: [],
-            error: '暂时无法连接服务，正在重试。',
+            error: 'В данный момент не удалось подключиться к сервису, повторите попытку.',
           });
           this.retryTimer = setTimeout(
             () => {
@@ -413,7 +416,8 @@ export class ProxyClient {
         this.update({
           status: 'disconnected',
           connectionId: null,
-          error: error instanceof Error ? error.message : '本机连接准备失败。',
+          error:
+            error instanceof Error ? error.message : 'Не удалось подготовить локальное соединение.',
         });
       },
     );
@@ -443,7 +447,7 @@ export class ProxyClient {
       try {
         message = serverMessageSchema.parse(JSON.parse(data));
       } catch {
-        this.update({ error: '服务消息格式不兼容，已断开连接。' });
+        this.update({ error: 'Формат служебного сообщения несовместим, и соединение прервано.' });
         this.credentials = null;
         socket.close();
         return;
@@ -466,7 +470,7 @@ export class ProxyClient {
             serverMessageSchema.parse(value),
           );
         } catch {
-          this.update({ error: '历史消息格式不兼容，已断开连接。' });
+          this.update({ error: 'Формат сообщения истории несовместим, и соединение прервано.' });
           this.credentials = null;
           socket.close();
           return;
@@ -537,7 +541,7 @@ export class ProxyClient {
         if (message.ok) request.resolve(message);
         else {
           this.results.delete(message.requestId);
-          request.reject(new Error(message.message ?? '请求失败。'));
+          request.reject(new Error(message.message ?? 'Запрос не удался.'));
         }
       } else if (message.type === 'connection.error') {
         this.update({ error: message.message });
@@ -590,7 +594,10 @@ export class ProxyClient {
         const { type: _type, client, ...update } = message;
         this.update(
           update.state === 'restarting'
-            ? { update, error: `服务端已升级到 ${update.latest}，正在重启，稍候会自动重新连接。` }
+            ? {
+                update,
+                error: `Сервер обновлен до ${update.latest} и перезапускается. Позже оно автоматически восстановится.`,
+              }
             : { update, ...(client && { release: client.version }) },
         );
       } else if (message.type === 'account.token.created') {
@@ -714,7 +721,9 @@ export class ProxyClient {
         this.update({
           status: 'disconnected',
           connectionId: null,
-          error: this.state.error ?? (nativeClosed ? '原生连接已结束，请重新连接。' : null),
+          error:
+            this.state.error ??
+            (nativeClosed ? 'Родное соединение прервано, подключитесь заново.' : null),
           setupToken: null,
         });
         return;
@@ -1033,12 +1042,12 @@ export class ProxyClient {
     const response = await this.request(command);
     const result = this.results.get(response.requestId);
     this.results.delete(response.requestId);
-    if (!result) throw new Error('服务没有返回数据。');
+    if (!result) throw new Error('Служба не вернула данных.');
     return result as Extract<ServerMessage, { type: Replies[T] }>;
   }
   async request(command: NewCommand): Promise<Response> {
     if (this.state.status !== 'connected' || this.socket?.readyState !== WebSocket.OPEN)
-      throw new Error('服务未连接。');
+      throw new Error('Услуга не подключена.');
     const requestId = crypto.randomUUID();
     const done = new Promise<Response>((resolve, reject) => {
       const history = command.type === 'session.subscribe' || command.type === 'session.history';
@@ -1050,8 +1059,8 @@ export class ProxyClient {
         reject(
           new Error(
             history
-              ? '历史读取连续 30 秒没有新内容，请重试。'
-              : '请求超时；请查看历史确认结果，未自动重发。',
+              ? 'В течение 30 секунд в истории чтения нет нового контента, попробуйте еще раз.'
+              : 'Время запроса истекло; пожалуйста, проверьте исторические результаты подтверждения. Это не было автоматически отклонено.',
           ),
         );
       };
@@ -1088,9 +1097,11 @@ export class ProxyClient {
         .filter((request) => request.sessionId === sessionId)
         .map((request) => request.done),
     );
-    if (this.state.selectedId !== sessionId) throw new Error('已切换会话，读取取消。');
+    if (this.state.selectedId !== sessionId) throw new Error('Сеанс переключен, чтение отменено.');
     if (this.state.history[sessionId]?.needsReload)
-      throw new Error('会话历史尚未完整加载，请重新打开会话后重试。');
+      throw new Error(
+        'История сессии не была полностью загружена. Откройте сессия и повторите попытку.',
+      );
   }
   private cancelHistory(sessionId?: string) {
     for (const [requestId, request] of this.pending) {
@@ -1114,7 +1125,7 @@ export class ProxyClient {
             },
           },
         });
-      request.reject(Object.assign(new Error('历史读取已取消。'), { name: 'AbortError' }));
+      request.reject(Object.assign(new Error('Чтение истории отменено.'), { name: 'AbortError' }));
     }
   }
 }

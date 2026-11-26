@@ -26,16 +26,20 @@ export default function IdleCompactionSettings({ client }: { client: ProxyClient
     try {
       setValues((await client.fetch({ type: 'compaction.update', values: change })).values);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : '保存失败。');
+      setFailure(error instanceof Error ? error.message : 'Сохранить не удалось.');
     } finally {
       setSaving(false);
     }
   }
   return (
     <>
-      <SettingsHeading help="context#idle">缓存过期前自动压缩</SettingsHeading>
+      <SettingsHeading help="context#idle">
+        {'Автоматически сжимать кеш до истечения срока его действия'}
+      </SettingsHeading>
       <p className="muted page-section-note">
-        会话空闲到设定时间，服务端趁缓存还在替你压缩，回来时不用全价重读。电脑不用在线；压缩计入额度。
+        {
+          'Когда сессия простаивает в течение заданного времени, сервер сожмет ее за вас, пока кэш еще существует, поэтому нет необходимости перечитывать ее за полную стоимость, когда вы вернетесь. Компьютер не обязательно должен быть онлайн; компрессия включена в кредитный лимит.'
+        }
       </p>
       {failure && (
         <p className="error-text" role="alert">
@@ -64,7 +68,8 @@ export default function IdleCompactionSettings({ client }: { client: ProxyClient
                 .sort((a, b) => a - b)
                 .map((value) => (
                   <option key={value} value={value}>
-                    {value} 分钟
+                    {value}
+                    {' минуты'}
                   </option>
                 ))}
             </select>

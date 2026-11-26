@@ -4,12 +4,12 @@ import type { Notifications } from './notifications.ts';
 import { ago } from './paths.ts';
 
 const names = {
-  done: '完成',
-  failed: '失败',
-  approval: '审批',
-  question: '提问',
-  schedule: '定时任务',
-  connection: '连接',
+  done: 'Завершить',
+  failed: 'Ошибка',
+  approval: 'Подтверждение действий',
+  question: 'Задать вопрос',
+  schedule: 'Задачи по расписанию',
+  connection: 'Подключиться',
 };
 
 // The bell keeps what was reported while the user was elsewhere; opening it counts as having seen it.
@@ -41,8 +41,8 @@ export default function NoticeBell({
       <button
         type="button"
         className="icon-button"
-        title="通知"
-        aria-label={unread ? `通知（${unread} 条未读）` : '通知'}
+        title={'Уведомления'}
+        aria-label={unread ? `Уведомления (${unread} непрочитанные элементы)` : 'Уведомления'}
         aria-expanded={open}
         onClick={() => {
           setOpen((value) => !value);
@@ -53,16 +53,16 @@ export default function NoticeBell({
         {unread > 0 && <span className="notice-badge">{unread > 9 ? '9+' : unread}</span>}
       </button>
       {open && (
-        <div className="notice-list" role="dialog" aria-label="通知">
+        <div className="notice-list" role="dialog" aria-label={'Уведомления'}>
           <header>
-            <strong>通知</strong>
+            <strong>{'Уведомления'}</strong>
             {notices.length > 0 && (
               <button type="button" onClick={clear}>
-                清空
+                {'Очистить'}
               </button>
             )}
           </header>
-          {notices.length === 0 && <p className="list-empty">暂无通知</p>}
+          {notices.length === 0 && <p className="list-empty">{'Нет уведомлений'}</p>}
           {notices.map((notice) => (
             <button
               type="button"

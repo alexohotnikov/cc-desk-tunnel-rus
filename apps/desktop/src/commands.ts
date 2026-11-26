@@ -26,11 +26,11 @@ const hidden = new Set([
 ]);
 // The everyday ones come first and are said in Chinese; the rest keep Claude Code's own words.
 const everyday: Record<string, string> = {
-  review: '审查代码改动',
-  'security-review': '检查当前分支改动里的安全问题',
-  context: '查看上下文占用',
-  usage: '查看用量与额度',
-  init: '为项目写一份 CLAUDE.md',
+  review: 'Просмотрите изменения кода',
+  'security-review': 'Проверьте наличие проблем безопасности в изменениях текущей ветки.',
+  context: 'Просмотр контекстной занятости',
+  usage: 'Проверьте использование и квоту',
+  init: 'Напишите CLAUDE.md для проекта.',
 };
 
 // The commands whose name, or one of whose other names, starts with what follows the slash; then those that only

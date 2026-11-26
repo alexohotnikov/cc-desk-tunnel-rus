@@ -93,7 +93,8 @@ export default function Launcher({ signIns }: { signIns: SignIns }) {
       shown: undefined,
       error: messageOf(failure),
     }));
-    if (result.shown) setError(`“${result.shown}”已在另一个窗口登录，已切换到那个窗口。`);
+    if (result.shown)
+      setError(`«${result.shown}» вошел в систему в другом окне и был переключен на это окно.`);
     else if (result.error) setError(result.error);
     // Otherwise the reports tell how it goes.
     else return;
@@ -182,7 +183,7 @@ export default function Launcher({ signIns }: { signIns: SignIns }) {
       }
       if (!cancelled) {
         setRestarting(null);
-        setError('服务端还没有重启好，请稍后点“连接”。');
+        setError('Сервер еще не перезапустился, нажмите «Подключиться» позже.');
       }
     };
     void look();
@@ -216,17 +217,18 @@ export default function Launcher({ signIns }: { signIns: SignIns }) {
     form.mode === 'remote' && version && refused?.service && isNewer(version, refused.service)
       ? refused.service
       : null;
-  const failure = error ?? (ended && (ended.error ?? '没能连接到服务，请再试一次。'));
+  const failure =
+    error ?? (ended && (ended.error ?? 'Не удалось подключиться к услуге, попробуйте еще раз.'));
   const shown =
     failure && refused?.service && !upgrade && version && !error
       ? `${failure}${
           isNewer(version, refused.service)
-            ? '此客户端较新，请先升级服务端。'
+            ? 'Этот клиент более новый, сначала обновите сервер.'
             : !selfUpdating
-              ? '这个系统上的客户端需要手动升级：请到 GitHub 发布页下载与服务端同一版本的安装包。'
+              ? 'Клиент в этой системе необходимо обновить вручную: перейдите на страницу выпуска GitHub, чтобы загрузить установочный пакет той же версии, что и сервер.'
               : refused.preparing !== null
-                ? `服务端正在下载这一版的安装包（${Math.floor(refused.preparing * 100)}%），好了这里会出现升级按钮；也可以直接从 GitHub 发布页下载。`
-                : '服务端还没有这一版的安装包，正在重新下载；也可以直接从 GitHub 发布页下载。'
+                ? `Сервер загружает эту версию установочного пакета (${Math.floor(refused.preparing * 100)}%), и здесь появится кнопка обновления; вы также можете загрузить его прямо со страницы выпуска GitHub.`
+                : 'На сервере еще нет данной версии инсталляционного пакета и он повторно скачивает ее; его также можно загрузить непосредственно со страницы выпуска GitHub.'
         }`
       : failure;
   const notesDialog = notes && (

@@ -14,8 +14,8 @@ export function AddProjectDialog({
   error,
   close,
   add,
-  title = '添加项目',
-  action = '添加',
+  title = 'Добавить проект',
+  action = 'добавить',
 }: DialogProps & { add: (path: string) => void; title?: string; action?: string }) {
   const [path, setPath] = useState('');
   return (
@@ -33,7 +33,7 @@ export function AddProjectDialog({
         }}
       >
         <label>
-          本机项目目录
+          {'Собственный каталог проекта'}
           <input
             value={path}
             onChange={(event) => setPath(event.target.value)}
@@ -50,7 +50,7 @@ export function AddProjectDialog({
         )}
         <div className="dialog-actions">
           <button type="button" className="button secondary" disabled={busy} onClick={close}>
-            取消
+            {'Отмена'}
           </button>
           <button className="button primary" disabled={busy || !connected}>
             <Plus />
@@ -77,16 +77,19 @@ export function DeleteSessionDialog({
 }) {
   return (
     <Modal
-      title="删除会话"
+      title={'Удалить сессия'}
       onClose={() => {
         if (!busy) close();
       }}
     >
-      <p className="delete-question">删除“{session.title}”？</p>
+      <p className="delete-question">
+        {'Удалить "'}
+        {session.title}”？
+      </p>
       <p className="muted">
         {native
-          ? '原生 Claude Code 会话及代理展示记录将删除，本机项目文件保持不变。'
-          : '会话记录将被删除，项目文件保持不变。'}
+          ? 'Собственные записи сессии Claude Code и отображения агента будут удалены, а собственные файлы проекта останутся без изменений.'
+          : 'Записи сессий удаляются, а файлы проекта остаются без изменений.'}
       </p>
       {error && (
         <p className="error-text" role="alert">
@@ -95,7 +98,7 @@ export function DeleteSessionDialog({
       )}
       <div className="dialog-actions">
         <button type="button" className="button secondary" disabled={busy} onClick={close}>
-          取消
+          {'Отмена'}
         </button>
         <button
           type="button"
@@ -104,7 +107,7 @@ export function DeleteSessionDialog({
           onClick={confirm}
         >
           <Trash2 />
-          删除
+          {'Удалить'}
         </button>
       </div>
     </Modal>
@@ -125,7 +128,7 @@ export function RenameSessionDialog({
   const [title, setTitle] = useState(session.title);
   return (
     <Modal
-      title="重命名会话"
+      title={'Переименовать сессия'}
       onClose={() => {
         if (!busy) close();
       }}
@@ -138,7 +141,7 @@ export function RenameSessionDialog({
         }}
       >
         <label>
-          名称
+          {'Название'}
           <input
             autoFocus
             maxLength={120}
@@ -154,11 +157,11 @@ export function RenameSessionDialog({
         )}
         <div className="dialog-actions">
           <button type="button" className="button secondary" disabled={busy} onClick={close}>
-            取消
+            {'Отмена'}
           </button>
           <button className="button primary" disabled={busy || !connected}>
             <Check />
-            保存
+            {'Сохранить'}
           </button>
         </div>
       </form>
@@ -182,7 +185,7 @@ export function RenameProjectDialog({
   const [name, setName] = useState(current);
   return (
     <Modal
-      title="项目显示名称"
+      title={'Отображаемое имя проекта'}
       onClose={() => {
         if (!busy) close();
       }}
@@ -195,7 +198,7 @@ export function RenameProjectDialog({
         }}
       >
         <label>
-          显示名称
+          {'отображаемое имя'}
           <input
             autoFocus
             maxLength={60}
@@ -205,7 +208,9 @@ export function RenameProjectDialog({
           />
         </label>
         <p className="muted">
-          只改名字，不改动文件夹 <code>{path}</code>；留空恢复文件夹名。
+          {'Меняйте только имя, а не папку '}
+          <code>{path}</code>
+          {'; Оставьте имя папки восстановления пустым.'}
         </p>
         {error && (
           <p className="error-text" role="alert">
@@ -214,11 +219,11 @@ export function RenameProjectDialog({
         )}
         <div className="dialog-actions">
           <button type="button" className="button secondary" disabled={busy} onClick={close}>
-            取消
+            {'Отмена'}
           </button>
           <button className="button primary" disabled={busy || !connected}>
             <Check />
-            保存
+            {'Сохранить'}
           </button>
         </div>
       </form>

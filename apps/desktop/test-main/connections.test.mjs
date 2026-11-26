@@ -46,9 +46,9 @@ test('a connection is made for a service, and goes by its name or else its addre
   connections.rename(base, id, '  公司   开发 ');
   assert.equal(connections.labelOf(base, connections.list(base)[0]), '公司 开发');
   assert.throws(() => connections.rename(base, id, 'x'.repeat(25)), /24/);
-  assert.throws(() => connections.rename(base, 'missing0', '别的'), /不存在/);
+  assert.throws(() => connections.rename(base, 'missing0', '别的'), /не существует/);
   const other = signedIn(base, 'wss://example.com/team-b/ws');
-  assert.throws(() => connections.rename(base, other, '公司 开发'), /同名/);
+  assert.throws(() => connections.rename(base, other, '公司 开发'), /таким именем/);
   // Without a name, any number go by their addresses.
   connections.rename(base, id, '');
   assert.deepEqual(connections.list(base), [
@@ -117,7 +117,7 @@ test('a connection is removed with its profile, unless its window is open', (con
   writeFileSync(join(connections.directory(base, id), 'drafts.json'), '{}');
   connections.mark(base, id, true);
   assert.equal(connections.running(base, id), true);
-  assert.throws(() => connections.remove(base, id), /还开着/);
+  assert.throws(() => connections.remove(base, id), /все еще открыто/);
   // What it has running is told to the other connections, not to itself.
   connections.mark(base, id, true, [{ id: 's1', folder: 'D:\\work' }, { folder: 1 }]);
   assert.deepEqual(connections.busy(base, 'other000'), [
@@ -133,7 +133,7 @@ test('a connection is removed with its profile, unless its window is open', (con
   assert.equal(existsSync(join(base, 'Partitions', id)), false);
   assert.deepEqual(connections.list(base), []);
   assert.equal(connections.autoLogin(base), null);
-  assert.throws(() => connections.remove(base, id), /不存在/);
+  assert.throws(() => connections.remove(base, id), /не существует/);
 });
 
 test('what sign-in windows, unfinished connections and connections gone leave goes, once their windows have', (context) => {

@@ -5,24 +5,24 @@ import { usePopover } from './usePopover.ts';
 // The native summary names its categories in English, and a newer CLI gives each a stable id as well; the common ones
 // are translated, any other is shown as it came.
 const categoryIds: Record<string, string> = {
-  system_prompt: '系统提示词',
-  system_tools: '系统工具',
-  mcp_instructions: 'MCP 说明',
-  mcp_tools: 'MCP 工具',
-  custom_agents: '自定义智能体',
-  memory_files: '记忆文件',
-  skills: '技能',
-  messages: '对话消息',
+  system_prompt: 'Слово системной подсказки',
+  system_tools: 'системные инструменты',
+  mcp_instructions: 'Описание МКП',
+  mcp_tools: 'Инструменты MCP',
+  custom_agents: 'Пользовательский агент',
+  memory_files: 'файл памяти',
+  skills: 'Навыки',
+  messages: 'Сообщение разговора',
 };
 const categoryNames: Record<string, string> = {
-  'System prompt': '系统提示词',
-  'System tools': '系统工具',
-  'MCP server instructions': 'MCP 说明',
-  'MCP tools': 'MCP 工具',
-  'Custom agents': '自定义智能体',
-  'Memory files': '记忆文件',
-  Skills: '技能',
-  Messages: '对话消息',
+  'System prompt': 'Слово системной подсказки',
+  'System tools': 'системные инструменты',
+  'MCP server instructions': 'Описание МКП',
+  'MCP tools': 'Инструменты MCP',
+  'Custom agents': 'Пользовательский агент',
+  'Memory files': 'файл памяти',
+  Skills: 'Навыки',
+  Messages: 'Сообщение разговора',
 };
 
 // What the used part of the window is made of: a bar filled by the categories in proportion to each other, and a line
@@ -34,7 +34,7 @@ function ContextBreakdown({ context }: { context: NonNullable<NativeMetrics['con
   if (!total) return null;
   const label = ({ id, name }: (typeof used)[number]) =>
     (id && categoryIds[id]) ?? categoryNames[name] ?? name;
-  const size = (tokens: number) => `${tokens.toLocaleString('zh-CN')} tok`;
+  const size = (tokens: number) => `${tokens.toLocaleString('ru-RU')} tok`;
   return (
     <div className="context-breakdown">
       <div className="context-breakdown-bar" aria-hidden="true">
@@ -104,17 +104,17 @@ export default function ContextMeter({
   if (withPercent) {
     const rows = context
       ? [
-          ['已用', `${context.usedTokens.toLocaleString('zh-CN')} tok`],
-          ['窗口', `${context.windowTokens.toLocaleString('zh-CN')} tok`],
-          ['剩余', `${Math.max(0, 100 - context.percentage)}%`],
-          ['模型', context.model],
+          ['Б/у', `${context.usedTokens.toLocaleString('ru-RU')} tok`],
+          ['Окно', `${context.windowTokens.toLocaleString('ru-RU')} tok`],
+          ['Осталось', `${Math.max(0, 100 - context.percentage)}%`],
+          ['Модель', context.model],
         ]
       : [];
     return (
       <div className="session-bar-part context" ref={popover.container}>
         <button
           type="button"
-          aria-label="上下文窗口"
+          aria-label={'контекстное окно'}
           aria-expanded={popover.open}
           onClick={() => popover.setOpen((value) => !value)}
         >
@@ -122,10 +122,15 @@ export default function ContextMeter({
           {context && <span>{context.percentage}%</span>}
         </button>
         {popover.open && (
-          <div className="turn-stats-card" role="dialog" aria-label="上下文窗口" ref={popover.card}>
+          <div
+            className="turn-stats-card"
+            role="dialog"
+            aria-label={'контекстное окно'}
+            ref={popover.card}
+          >
             <header>
               {ring}
-              <strong>上下文窗口</strong>
+              <strong>{'контекстное окно'}</strong>
               {context && <b>{context.percentage}%</b>}
             </header>
             {context ? (
@@ -139,10 +144,13 @@ export default function ContextMeter({
                   ))}
                 </dl>
                 <ContextBreakdown context={context} />
-                <p>{new Date(context.measuredAt).toLocaleTimeString('zh-CN')} · 原生摘要</p>
+                <p>
+                  {new Date(context.measuredAt).toLocaleTimeString('ru-RU')}
+                  {' · Родное резюме'}
+                </p>
               </>
             ) : (
-              <p>{metrics?.errors?.context ?? '等待原生状态'}</p>
+              <p>{metrics?.errors?.context ?? 'Ждите родного состояния'}</p>
             )}
           </div>
         )}
@@ -159,9 +167,9 @@ export default function ContextMeter({
       <button
         type="button"
         className="icon-button context-button"
-        aria-label="上下文窗口"
+        aria-label={'контекстное окно'}
         aria-expanded={hovered}
-        title={context ? `上下文 ${context.percentage}%` : '上下文窗口'}
+        title={context ? `Контекст ${context.percentage}%` : 'контекстное окно'}
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
         onClick={() => setHovered(true)}
@@ -170,20 +178,25 @@ export default function ContextMeter({
       </button>
       {hovered && (
         <div className="context-tooltip" role="tooltip">
-          <strong>上下文窗口</strong>
+          <strong>{'контекстное окно'}</strong>
           {context ? (
             <>
               <span>
-                {context.percentage}% 已用（剩余 {Math.max(0, 100 - context.percentage)}%）
+                {context.percentage}
+                {'% использовано (осталось '}
+                {Math.max(0, 100 - context.percentage)}%）
               </span>
               <span>
                 {context.usedTokens.toLocaleString()} / {context.windowTokens.toLocaleString()}{' '}
                 tokens
               </span>
-              <small>{new Date(context.measuredAt).toLocaleTimeString('zh-CN')} · 原生摘要</small>
+              <small>
+                {new Date(context.measuredAt).toLocaleTimeString('ru-RU')}
+                {' · Родное резюме'}
+              </small>
             </>
           ) : (
-            <span>{metrics?.errors?.context ?? '等待原生状态'}</span>
+            <span>{metrics?.errors?.context ?? 'Ждите родного состояния'}</span>
           )}
         </div>
       )}

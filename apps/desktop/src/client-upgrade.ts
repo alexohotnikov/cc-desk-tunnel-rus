@@ -24,24 +24,22 @@ const share = (step: UpgradeStep) =>
 // One line for where the upgrade is. `quiet` is how many seconds it has gone without news, said once it is long
 // enough to look like a hang: the line then tells that it is still waiting, and for how long.
 export function upgradeText(step: UpgradeStep, quiet = 0) {
-  // A Latin name stands apart from the Chinese around it.
-  const gap = step.source === 'service' ? '' : ' ';
-  const from = step.source === 'service' ? '服务端' : 'GitHub';
+  const from = step.source === 'service' ? 'сервера' : 'GitHub';
   switch (step.phase) {
     case 'connecting':
-      return `正在连接${gap}${from}${quiet >= 5 ? `，已等 ${quiet} 秒` : '…'}`;
+      return `Подключение к ${step.source === 'service' ? 'серверу' : 'GitHub'}${quiet >= 5 ? `, ожидание ${quiet} сек.` : '…'}`;
     case 'downloading':
-      return `正在从${gap}${from}${gap}下载 ${share(step)}${quiet >= 5 ? `，${quiet} 秒没有新数据` : ''}`;
+      return `Загрузка с ${from} ${share(step)}${quiet >= 5 ? `, нет новых данных ${quiet} сек.` : ''}`;
     case 'retrying':
       return step.attempt
-        ? `网络中断，正在重新连接（第 ${step.attempt}/${step.attempts} 次）`
-        : '连接中断，正在续传…';
+        ? `Соединение прервано, повторное подключение (попытка ${step.attempt}/${step.attempts})`
+        : 'Соединение прервано, загрузка возобновляется…';
     case 'verifying':
-      return '正在校验安装包…';
+      return 'Проверка установочного пакета…';
     case 'closing':
-      return '正在关闭其他连接的窗口…';
+      return 'Закрытие окон других подключений…';
     case 'installing':
-      return '正在安装，完成后客户端会自动打开';
+      return 'Установка. После завершения клиент откроется автоматически';
   }
 }
 

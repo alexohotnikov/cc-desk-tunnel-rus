@@ -14,9 +14,9 @@ export type { ConnectionWaits };
 // The colours: the system's light or dark, or always one of them. The page shows the choice as `data-theme` on
 // its root (see main.tsx and the top of style.css), and the desktop window's own parts follow it (main.cjs).
 export const themes = [
-  { theme: 'system', label: '跟随系统' },
-  { theme: 'light', label: '浅色' },
-  { theme: 'dark', label: '深色' },
+  { theme: 'system', label: 'Как в системе' },
+  { theme: 'light', label: 'Светлая' },
+  { theme: 'dark', label: 'Тёмная' },
 ] as const;
 export type Theme = (typeof themes)[number]['theme'];
 export type Prefs = {

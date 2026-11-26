@@ -22,17 +22,23 @@ export default function ShortcutSettings() {
   const listed = actions.filter((action) => !action.desktop || window.desktop);
   return (
     <Page
-      title="快捷键"
-      intro="快捷键只在本窗口处于前台时起作用，不向系统注册全局热键；对话框打开时，按键原样交给它。"
+      title={'Горячие клавиши'}
+      intro={
+        'Сочетания клавиш работают только тогда, когда это окно находится на переднем плане, и не регистрируют глобальные горячие клавиши в системе; при открытии диалогового окна ключи передаются ему как есть.'
+      }
     >
       <div className="card">
         <div className="setting-row">
           <span>
-            <strong>启用快捷键</strong>
-            <small>关闭后下面的组合键全部不再响应，菜单里的功能照常可用</small>
+            <strong>{'Включить сочетания клавиш'}</strong>
+            <small>
+              {
+                'После закрытия все следующие комбинации клавиш перестанут реагировать, а функции в меню по-прежнему будут доступны.'
+              }
+            </small>
           </span>
           <Switch
-            label="启用快捷键"
+            label={'Включить сочетания клавиш'}
             checked={enabled}
             onChange={(value) => {
               stop();
@@ -44,10 +50,11 @@ export default function ShortcutSettings() {
           />
         </div>
       </div>
-      <h2 className="page-heading">组合键</h2>
+      <h2 className="page-heading">{'Комбинация клавиш'}</h2>
       <p className="muted">
-        点一项后按下新的组合键（需要包含 Ctrl、Alt 或 Command，或是功能键）；按 Esc 取消，按
-        Backspace 去掉这一项的快捷键。
+        {
+          'После щелчка по элементу нажмите новую комбинацию клавиш (должна включать Ctrl, Alt или Command или функциональную клавишу); нажмите Esc для отмены и нажмите Backspace, чтобы удалить сочетание клавиш для этого элемента.'
+        }
       </p>
       {failure && (
         <p className="error-text" role="alert">
@@ -65,7 +72,7 @@ export default function ShortcutSettings() {
               <button
                 type="button"
                 className={`key-button ${recording === id ? 'recording' : ''}`}
-                aria-label={`修改快捷键：${name}`}
+                aria-label={`Изменить сочетание клавиш: ${name}.`}
                 disabled={!enabled}
                 onClick={() => {
                   setFailure(null);
@@ -85,17 +92,22 @@ export default function ShortcutSettings() {
                   if (!pressed) return;
                   if (!usable(pressed))
                     return setFailure(
-                      `${show(pressed)} 会妨碍正常输入；请加上 Ctrl、Alt 或 Command。`,
+                      `${show(pressed)} предотвратит нормальный ввод; пожалуйста, добавьте Ctrl, Alt или Command.`,
                     );
                   const taken = listed.find(
                     (other) => other.id !== id && keyFor(prefs, other.id) === pressed,
                   );
-                  if (taken) return setFailure(`${show(pressed)} 已被“${taken.name}”使用。`);
+                  if (taken)
+                    return setFailure(`${show(pressed)} уже используется «${taken.name}».`);
                   set(id, pressed);
                   stop();
                 }}
               >
-                {recording === id ? '按下新的组合键…' : combo ? show(combo) : '未设置'}
+                {recording === id
+                  ? 'Нажмите новую комбинацию клавиш…'
+                  : combo
+                    ? show(combo)
+                    : 'не установлено'}
               </button>
             </div>
           );
@@ -109,7 +121,7 @@ export default function ShortcutSettings() {
           setPrefs((value) => ({ ...value, shortcuts: { ...value.shortcuts, keys: {} } }));
         }}
       >
-        恢复默认组合键
+        {'Восстановить комбинацию клавиш по умолчанию'}
       </button>
     </Page>
   );

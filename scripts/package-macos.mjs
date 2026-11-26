@@ -33,9 +33,11 @@ const architecture = args.includes('--arm64')
 const unpacked = args.includes('--dir');
 const app = join(root, `.local/macos-package/${architecture}/app`);
 const output = join(root, 'artifacts/macos');
-const bundle = join(output, architecture === 'arm64' ? 'mac-arm64' : 'mac', 'CC Desk Tunnel.app');
+const productName = 'CC Desk Tunnel RU';
+const bundle = join(output, architecture === 'arm64' ? 'mac-arm64' : 'mac', `${productName}.app`);
 await stageDesktop(root, app, {
   description: 'macOS client for a native remote Claude Code session',
+  productName,
   ...posixService,
 });
 const version = JSON.parse(readFileSync(join(root, 'apps/desktop/package.json'), 'utf8')).version;
@@ -46,7 +48,8 @@ const electron = JSON.parse(readFileSync(join(root, 'node_modules/electron/packa
 const electronDist = join(root, 'node_modules/electron/dist');
 const useInstalledElectron =
   architecture === process.arch && existsSync(join(electronDist, 'Electron.app'));
-const folder = (what) => `访问你选择的${what}项目，让 Claude 经执行通道读取和修改其中的文件。`;
+const folder = (what) =>
+  `Доступ к выбранным проектам ${what}, чтобы Claude мог читать и изменять их файлы через защищённый канал.`;
 // electron-builder leaves a pull request's build unsigned, lest a fork reach a certificate. The signature here is
 // ad hoc and uses none, and a build left without it fails the check below: it is signed as any other.
 process.env.CSC_FOR_PULL_REQUEST = 'true';
@@ -54,8 +57,8 @@ const results = await electronBuild({
   targets: Platform.MAC.createTarget(unpacked ? 'dir' : ['dmg', 'zip'], Arch[architecture]),
   publish: 'never',
   config: {
-    appId: 'io.github.ccdesktunnel.desktop',
-    productName: 'CC Desk Tunnel',
+    appId: 'io.github.ccdesktunnel.desktop.ru',
+    productName,
     electronVersion: electron.version,
     // The Electron installed here is of this machine's architecture; the other one is downloaded.
     ...(useInstalledElectron ? { electronDist } : {}),
@@ -82,7 +85,7 @@ const results = await electronBuild({
       category: 'public.app-category.developer-tools',
       minimumSystemVersion: '13.0',
       icon: join(root, 'apps/desktop/public/assets/icon-512.png'),
-      artifactName: 'CC-Desk-Tunnel-${version}-mac-${arch}.${ext}',
+      artifactName: 'CC-Desk-Tunnel-RU-${version}-mac-${arch}.${ext}',
       // Signed for this machine only ("ad hoc"), with no certificate. An application with no signature at
       // all is reported as damaged on Apple silicon once it has been downloaded; one signed this way is
       // reported as from an unidentified developer, which the user can allow.
@@ -93,11 +96,11 @@ const results = await electronBuild({
         // The page talks to the bridge of its own main process over a loopback WebSocket.
         NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
         // What the system shows when a command first reaches into one of these places.
-        NSDesktopFolderUsageDescription: folder('桌面'),
-        NSDocumentsFolderUsageDescription: folder('文稿'),
-        NSDownloadsFolderUsageDescription: folder('下载'),
-        NSRemovableVolumesUsageDescription: folder('外接磁盘'),
-        NSNetworkVolumesUsageDescription: folder('网络磁盘'),
+        NSDesktopFolderUsageDescription: folder('на рабочем столе'),
+        NSDocumentsFolderUsageDescription: folder('в папке «Документы»'),
+        NSDownloadsFolderUsageDescription: folder('в папке «Загрузки»'),
+        NSRemovableVolumesUsageDescription: folder('на внешнем диске'),
+        NSNetworkVolumesUsageDescription: folder('на сетевом диске'),
       },
     },
     dmg: { sign: false },

@@ -1,16 +1,16 @@
 // Making a formatter costs far more than using one, and every message shown asks for its time.
-const clock = new Intl.DateTimeFormat('zh-CN', {
+const clock = new Intl.DateTimeFormat('ru-RU', {
   hour: '2-digit',
   minute: '2-digit',
   hour12: false,
 });
-const day = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric' });
-const dayOfYear = new Intl.DateTimeFormat('zh-CN', {
+const day = new Intl.DateTimeFormat('ru-RU', { month: 'numeric', day: 'numeric' });
+const dayOfYear = new Intl.DateTimeFormat('ru-RU', {
   year: 'numeric',
   month: 'numeric',
   day: 'numeric',
 });
-const whole = new Intl.DateTimeFormat('zh-CN', {
+const whole = new Intl.DateTimeFormat('ru-RU', {
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
@@ -28,9 +28,9 @@ export function messageTime(at: string, now = new Date()) {
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
   const label = today
-    ? '今天'
+    ? 'Сегодня'
     : date.toDateString() === yesterday.toDateString()
-      ? '昨天'
+      ? 'Вчера'
       : (date.getFullYear() !== now.getFullYear() ? dayOfYear : day).format(date);
   return { short: `${label} ${clock.format(date)}`, full: whole.format(date) };
 }

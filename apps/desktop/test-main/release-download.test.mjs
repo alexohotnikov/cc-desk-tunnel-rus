@@ -84,7 +84,7 @@ test('the installer is taken from the release page, across connections that go q
       ['verifying', undefined],
     ],
   );
-  assert.match(steps[0].reason, /秒没有收到数据/);
+  assert.match(steps[0].reason, /Данные не получены в течение/);
 });
 
 test('a download stopped by its caller ends at once as cancelled and keeps nothing', async (t) => {
@@ -139,7 +139,7 @@ test('nothing is kept of a file that is not the announced one, of a download tha
       other.directory,
       other.options({ announced: { version: '9.8.7', sha256: '0'.repeat(64) } }),
     ),
-    /不是同一个文件/,
+    /отличается от файла/,
   );
   assert.equal(other.ranges.length, 0);
   const wrong = await page(t, (_request, response) =>
@@ -147,7 +147,7 @@ test('nothing is kept of a file that is not the announced one, of a download tha
   );
   await assert.rejects(
     downloadRelease(fetch, '9.8.7', wrong.directory, wrong.options()),
-    /校验失败/,
+    /проверку|проверка|контрольн/i,
   );
   assert.deepEqual(readdirSync(wrong.directory), []);
   const larger = await page(t, (_request, response) =>
@@ -155,12 +155,12 @@ test('nothing is kept of a file that is not the announced one, of a download tha
   );
   await assert.rejects(
     downloadRelease(fetch, '9.8.7', larger.directory, larger.options()),
-    /比发布信息里的大/,
+    /Размер.*превышает информацию/,
   );
   const silent = await page(t, (_request, response) => response.flushHeaders());
   await assert.rejects(
     downloadRelease(fetch, '9.8.7', silent.directory, silent.options()),
-    /下载安装包中断（0 秒没有收到数据），已下载 0\.0 MB \/ 0\.0 MB。\n请检查网络/,
+    /Загрузка.*прервана.*0[\s\S]*0\.0 MB[\s\S]*0\.0 MB[\s\S]*сеть/i,
   );
   assert.equal(silent.ranges.length, 3);
   assert.equal(existsSync(join(silent.directory, name)), false);
@@ -173,14 +173,14 @@ test('nothing is kept of a file that is not the announced one, of a download tha
   const absent = await page(t, whole, { version: '9.8.6', files: [] });
   await assert.rejects(
     downloadRelease(fetch, '9.8.7', absent.directory, absent.options()),
-    /没有这个版本/,
+    /нет установочного пакета для этой версии/,
   );
   await assert.rejects(
     downloadRelease(fetch, '9.8.7', absent.directory, { page: 'http://127.0.0.1:1' }),
-    /读取不到/,
+    /Не удалось|Невозможно|прочитать|чтение/i,
   );
   await assert.rejects(
     downloadRelease(fetch, '../9', absent.directory, absent.options()),
-    /版本号不正确/,
+    /верси.*невер|неправильн.*верси/i,
   );
 });
